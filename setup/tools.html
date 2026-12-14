@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Install your tools · Build, Ship, Get Hired</title>
+  <link rel="stylesheet" href="../assets/css/book.css">
+</head>
+<body data-root="../" data-page="tools">
+<main>
+<div class="content">
+
+  <p class="eyebrow">Setup · S2</p>
+  <h1>Install your tools</h1>
+  <p class="lead">Three free tools: <strong>VS Code</strong> to write code, <strong>Python</strong> to run it, and <strong>Git</strong> to save versions and push to GitHub. Choose your operating system once; every page remembers it.</p>
+
+  <div class="meta-strip">
+    <div><b>Time</b><span>20–40 min</span></div>
+    <div><b>Cost</b><span>Free</span></div>
+    <div><b>Admin rights</b><span>Needed to install</span></div>
+  </div>
+
+  <h2>1 · Python</h2>
+  <p><strong>Why:</strong> every project is written in Python, the most widely used language for AI work, with official Azure SDKs. We use <strong>Python 3.12</strong>; 3.11 and 3.13 also work.</p>
+  <div class="tabs" data-remember>
+    <div class="tab-bar"><button data-tab="win">Windows</button><button data-tab="mac">macOS</button></div>
+    <div class="tab-panel" data-tab="win">
+      <ol class="steps">
+        <li><strong>Download</strong> the Windows installer (64-bit) for Python 3.12 from <a href="https://www.python.org/downloads/windows/" target="_blank" rel="noopener">python.org/downloads/windows</a>.</li>
+        <li><strong>Run it and tick “Add python.exe to PATH”</strong> at the bottom of the first screen. <em>This is the step people miss.</em> Without it, the <code>python</code> command will not be found.</li>
+        <li><strong>Select “Install Now”</strong> and wait for it to finish. If it offers to <em>Disable path length limit</em>, select it.</li>
+        <li><strong>Check it.</strong> Open the Start menu, type <b>PowerShell</b>, open it, and run:
+          <pre data-shell="Terminal (Windows PowerShell)"><code class="lang-sh">python --version</code></pre>
+          <div class="you-should-see"><code>Python 3.12.x</code></div>
+          If you see <em>Python was not found</em> or the Microsoft Store opens, run <code>py --version</code> instead. If that works, use <code>py</code> wherever this handbook says <code>python</code>. Or reinstall with the PATH box ticked.
+        </li>
+      </ol>
+    </div>
+    <div class="tab-panel" data-tab="mac">
+      <ol class="steps">
+        <li><strong>Download</strong> the macOS installer for Python 3.12 from <a href="https://www.python.org/downloads/macos/" target="_blank" rel="noopener">python.org/downloads/macos</a>.</li>
+        <li><strong>Open the .pkg file</strong> and click through the installer.</li>
+        <li><strong>Run “Install Certificates.command”</strong> from the <em>Applications → Python 3.12</em> folder that opens. It lets Python make secure HTTPS calls to Azure.</li>
+        <li><strong>Check it.</strong> Open <b>Terminal</b> (Cmd+Space, type Terminal) and run:
+          <pre data-shell="Terminal (macOS)"><code class="lang-sh">python3 --version</code></pre>
+          <div class="you-should-see"><code>Python 3.12.x</code></div>
+          On macOS the command is <code>python3</code>. Use it wherever this handbook says <code>python</code>.
+        </li>
+      </ol>
+    </div>
+  </div>
+
+  <h2>2 · Git</h2>
+  <p><strong>Why:</strong> Git records every version of your code, so you can undo mistakes, and it uploads your project to GitHub.</p>
+  <div class="tabs" data-remember>
+    <div class="tab-bar"><button data-tab="win">Windows</button><button data-tab="mac">macOS</button></div>
+    <div class="tab-panel" data-tab="win">
+      <ol class="steps">
+        <li><strong>Download</strong> Git for Windows from <a href="https://git-scm.com/downloads/win" target="_blank" rel="noopener">git-scm.com/downloads/win</a>.</li>
+        <li><strong>Install with the default options.</strong> When asked for the default editor, you can choose <em>Visual Studio Code</em>. The installer includes <em>Git Credential Manager</em>, which handles GitHub sign-in for you later.</li>
+        <li><strong>Close and reopen PowerShell</strong>, then check:
+          <pre data-shell="Terminal (Windows PowerShell)"><code class="lang-sh">git --version</code></pre>
+          <div class="you-should-see"><code>git version 2.x</code></div></li>
+      </ol>
+    </div>
+    <div class="tab-panel" data-tab="mac">
+      <ol class="steps">
+        <li><strong>In Terminal, run</strong> the command below. macOS offers to install the Command Line Developer Tools, which include Git. Select <b>Install</b>.
+          <pre data-shell="Terminal (macOS)"><code class="lang-sh">git --version</code></pre></li>
+        <li><strong>Run it again</strong> once the install finishes.
+          <div class="you-should-see"><code>git version 2.x</code></div></li>
+      </ol>
+    </div>
+  </div>
+  <p><strong>Tell Git who you are.</strong> This name and email appear on every commit. Use the same email as your GitHub account.</p>
+  <pre data-shell="Terminal (Windows or macOS)"><code class="lang-sh">git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+git config --global init.defaultBranch main</code></pre>
+
+  <h2>3 · Visual Studio Code</h2>
+  <p><strong>Why:</strong> a free, lightweight editor with excellent Python support, a built-in terminal, Git buttons and GitHub Copilot.</p>
+  <ol class="steps">
+    <li><strong>Download and install</strong> from <a href="https://code.visualstudio.com/" target="_blank" rel="noopener">code.visualstudio.com</a>. On Windows, tick <b>Add “Open with Code” action</b> and <b>Add to PATH</b> when offered.</li>
+    <li><strong>Install the Python extension.</strong> Open VS Code → Extensions icon on the left (or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd>, <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd> on macOS) → search <b>Python</b> → install the one published by <b>Microsoft</b>.</li>
+    <li><strong>Optional: install GitHub Copilot.</strong> Search <b>GitHub Copilot</b> → install → sign in with GitHub when prompted. <a href="https://code.visualstudio.com/docs/copilot/setup" target="_blank" rel="noopener">Copilot setup guide</a></li>
+    <li><strong>Open the built-in terminal</strong> with <b>View → Terminal</b> (<kbd>Ctrl</kbd>+<kbd>`</kbd>). From now on, run commands here, inside your project folder.
+      <div class="you-should-see">a terminal panel at the bottom of VS Code showing your folder path.</div></li>
+  </ol>
+
+  <h2>4 · Azure CLI <span class="chip level">needed from the minor projects</span></h2>
+  <p><strong>Why:</strong> the mini projects use an API key. From the minor projects onwards, you will sign in with your Microsoft identity instead (keyless, more secure), and the Azure CLI provides that sign-in on your laptop. You can install it now or come back later.</p>
+  <div class="tabs" data-remember>
+    <div class="tab-bar"><button data-tab="win">Windows</button><button data-tab="mac">macOS</button></div>
+    <div class="tab-panel" data-tab="win">
+      <pre data-shell="Terminal (Windows PowerShell)"><code class="lang-sh">winget install --exact --id Microsoft.AzureCLI</code></pre>
+      <p>Close and reopen the terminal, then run <code>az version</code>. <a href="https://learn.microsoft.com/en-us/cli/azure/install-azure-cli-windows" target="_blank" rel="noopener">Other install options</a></p>
+    </div>
+    <div class="tab-panel" data-tab="mac">
+      <p>Install <a href="https://brew.sh" target="_blank" rel="noopener">Homebrew</a> first if you don't have it, then:</p>
+      <pre data-shell="Terminal (macOS)"><code class="lang-sh">brew update && brew install azure-cli</code></pre>
+      <p>Check with <code>az version</code>. <a href="https://learn.microsoft.com/en-us/cli/azure/install-azure-cli-macos" target="_blank" rel="noopener">Other install options</a></p>
+    </div>
+  </div>
+
+  <h2>What is a virtual environment? (you will create one in every project)</h2>
+  <div class="callout concept">
+    <span class="title">Concept · virtual environment (venv)</span>
+    Every project needs its own libraries, at specific versions. A <strong>virtual environment</strong> is a private folder (<code>.venv</code>) inside the project that holds them, so installing a library for one project never breaks another. You create it once per project, then <em>activate</em> it every time you open a new terminal. Your prompt then shows <code>(.venv)</code>.
+    <a href="https://docs.python.org/3/tutorial/venv.html" target="_blank" rel="noopener">Python docs: virtual environments</a>
+  </div>
+
+  <h2>Checklist</h2>
+  <ul class="checklist" id="tools-check">
+    <li><code>python --version</code> (or <code>python3</code> / <code>py</code>) shows 3.11–3.13.</li>
+    <li><code>git --version</code> works, and I set <code>user.name</code> and <code>user.email</code>.</li>
+    <li>VS Code opens, and the Python extension is installed.</li>
+    <li>(Optional) GitHub Copilot is signed in.</li>
+    <li>(Later) <code>az version</code> works.</li>
+  </ul>
+
+</div>
+</main>
+<script src="../assets/js/book.js"></script>
+</body>
+</html>

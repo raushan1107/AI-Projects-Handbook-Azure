@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Publish to GitHub and your resume · Build, Ship, Get Hired</title>
+  <link rel="stylesheet" href="../assets/css/book.css">
+</head>
+<body data-root="../" data-page="publish">
+<main>
+<div class="content">
+
+  <p class="eyebrow">Setup · S5</p>
+  <h1>Publish to GitHub and your resume</h1>
+  <p class="lead">A project nobody can see doesn't help your career. This page is the routine you will follow at the end of every project: push the code safely, write a README a recruiter will read, and turn the project into a resume bullet.</p>
+
+  <h2>Before you push: the safety check</h2>
+  <ul class="checklist" id="pre-push">
+    <li>There is a <code>.gitignore</code> file in the project folder, and it lists <code>.env</code> and <code>.venv/</code>.</li>
+    <li>There is a <code>.env.example</code> with <em>placeholder</em> values, so others know which settings they need.</li>
+    <li>Searching the project for your key (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> in VS Code) finds it only in <code>.env</code>.</li>
+    <li>Your screenshot shows no keys, emails or personal data.</li>
+  </ul>
+
+  <h2>Push your project</h2>
+  <div class="tabs">
+    <div class="tab-bar"><button data-tab="vscode">Easiest · VS Code buttons</button><button data-tab="cli">Terminal commands</button></div>
+    <div class="tab-panel" data-tab="vscode">
+      <ol class="steps">
+        <li><strong>Open your project folder</strong> in VS Code (<b>File → Open Folder</b>).</li>
+        <li><strong>Open Source Control</strong>, the branch icon on the left (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>).</li>
+        <li><strong>Select “Publish to GitHub”.</strong> Sign in to GitHub in the browser window that opens and allow VS Code.</li>
+        <li><strong>Choose “Publish to GitHub public repository”</strong> and accept the suggested name, or type one such as <code>course-advisor-ai</code>.</li>
+        <li><strong>Review the file list VS Code shows.</strong> <code>.env</code> and <code>.venv</code> must <em>not</em> be in it. If they are, cancel and fix your <code>.gitignore</code> first. Then select <b>OK</b>.
+          <div class="you-should-see">a pop-up with <b>Open on GitHub</b>. Select it and your repository opens in the browser.</div></li>
+        <li><strong>Later changes:</strong> type a message in Source Control, select <b>✓ Commit</b>, then <b>Sync Changes</b>.</li>
+      </ol>
+    </div>
+    <div class="tab-panel" data-tab="cli">
+      <ol class="steps">
+        <li><strong>Create an empty repository</strong> on <a href="https://github.com/new" target="_blank" rel="noopener">github.com/new</a>: give it a name, make it <b>Public</b>, and don't add a README, .gitignore or licence (you already have them). Select <b>Create repository</b>.</li>
+        <li><strong>In your project's terminal, run</strong> (replace the URL with the one GitHub shows you):
+          <pre data-shell="Terminal (in your project folder)"><code class="lang-sh">git init
+git add .
+git status          # check: .env and .venv must NOT be listed
+git commit -m "First version of Course Advisor Chat"
+git branch -M main
+git remote add origin https://github.com/&lt;your-username&gt;/course-advisor-ai.git
+git push -u origin main</code></pre></li>
+        <li><strong>Sign in when asked.</strong> On Windows, Git Credential Manager opens a browser sign-in. On macOS, if asked for a password, use a <a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens" target="_blank" rel="noopener">personal access token</a>, or use the VS Code tab instead.
+          <div class="you-should-see">your files on <code>github.com/&lt;your-username&gt;/course-advisor-ai</code>.</div></li>
+      </ol>
+    </div>
+  </div>
+
+  <h2>Make it recruiter-ready</h2>
+  <ol class="steps">
+    <li><strong>README first.</strong> Every project's reference code includes a README template with these sections: the problem, a screenshot, features, architecture, tech stack, how to run it, what you learned, and next steps. Fill in <em>your</em> words, especially “What I learned”.</li>
+    <li><strong>Add a screenshot or GIF.</strong> Make a <code>docs/</code> folder, save <code>screenshot.png</code> in it, and the README template already shows it. A 10-second GIF (made with <a href="https://www.screentogif.com/" target="_blank" rel="noopener">ScreenToGif</a> on Windows or the built-in screen recorder on macOS) is even better.</li>
+    <li><strong>Add a description and topics.</strong> On the repository page, select the ⚙️ next to <b>About</b> and add a one-line description and topics such as <code>azure</code>, <code>generative-ai</code>, <code>microsoft-foundry</code>, <code>python</code>, <code>streamlit</code>.</li>
+    <li><strong>Pin it.</strong> On your profile page, select <b>Customize your pins</b> and choose your best 4–6 projects.</li>
+  </ol>
+
+  <h2>Turn it into a resume bullet</h2>
+  <p>Use this formula: <strong>built [what] for [who / problem] using [key tech], which [result or capability]</strong>. Each project page gives you a ready example. For M1:</p>
+  <div class="callout story">
+    <em>Built a streaming course-advisor chatbot for a training institute using Python, Streamlit and a GPT-4.1-mini deployment on Microsoft Foundry, with a version-controlled system prompt, configurable creativity, and secrets kept out of source control.</em>
+  </div>
+  <p>Be honest. Say “personal project”, or “project based on a realistic brief”. Interviewers value a project you can explain more than a big claim you can't.</p>
+
+  <h2>Share it</h2>
+  <p>Post a short LinkedIn update when you finish a project: the problem, a GIF, what you learned, and the GitHub link. Tag <strong>#BuildShipGetHired</strong> and mention <strong>RR Skillverse</strong> so others following the handbook can find you. Projects shared this way may be featured on the <a href="https://www.youtube.com/@engineeringprojectswithraushan" target="_blank" rel="noopener">Engineering Projects with Raushan</a> channel.</p>
+
+  <div class="learn-links">
+    <a class="ms" href="https://docs.github.com/en/get-started/start-your-journey/hello-world" target="_blank" rel="noopener"><b>GitHub Docs</b>Hello World: repositories, branches and commits</a>
+    <a class="ms" href="https://code.visualstudio.com/docs/sourcecontrol/overview" target="_blank" rel="noopener"><b>VS Code Docs</b>Using Git source control in VS Code</a>
+  </div>
+
+</div>
+</main>
+<script src="../assets/js/book.js"></script>
+</body>
+</html>

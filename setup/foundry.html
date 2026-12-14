@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your first Foundry project · Build, Ship, Get Hired</title>
+  <link rel="stylesheet" href="../assets/css/book.css">
+</head>
+<body data-root="../" data-page="foundry">
+<main>
+<div class="content">
+
+  <p class="eyebrow">Setup · S3</p>
+  <h1>Your first Microsoft Foundry project</h1>
+  <p class="lead">Microsoft Foundry is Azure's platform for building AI apps and agents: one place for models, agents, evaluations and monitoring. In this page you create a Foundry resource and project, deploy a model, test it in the playground, and collect the three values your code needs.</p>
+
+  <div class="meta-strip">
+    <div><b>Time</b><span>20–30 min</span></div>
+    <div><b>Cost</b><span>No idle cost · pay per use</span></div>
+    <div><b>Portal</b><span>ai.azure.com</span></div>
+  </div>
+
+  <h2>Learn the concepts first</h2>
+  <div class="learn-links">
+    <a class="book" href="https://raushan1107.github.io/From-AI-to-Agents-Handbook/chapters/05-modelops.html" target="_blank" rel="noopener"><b>From AI to Agents · Ch 5</b>Model choice, evaluation and deployment</a>
+    <a class="ms" href="https://learn.microsoft.com/en-us/azure/ai-foundry/what-is-azure-ai-foundry" target="_blank" rel="noopener"><b>Microsoft Learn</b>What is Microsoft Foundry?</a>
+    <a class="ms" href="https://learn.microsoft.com/en-us/azure/ai-foundry/foundry-models/concepts/deployment-types" target="_blank" rel="noopener"><b>Microsoft Learn</b>Deployment types explained</a>
+  </div>
+
+  <h2>What you are about to create</h2>
+  <figure class="arch" data-arch data-intro="Press <b>Play</b> to see how the pieces nest inside each other.">
+    <svg viewBox="0 0 900 300" role="img" aria-label="Subscription contains resource group, which contains the Foundry resource, which contains a project and model deployment">
+      <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
+      <g class="node azure" id="f-sub"><rect x="20" y="20" width="860" height="265" rx="16"/><text x="40" y="46">💳 Subscription</text><text class="sub" x="160" y="46">who pays</text></g>
+      <g class="node azure" id="f-rg"><rect x="50" y="62" width="800" height="208" rx="14"/><text x="70" y="88">📁 Resource group · rg-rrstudio-&lt;you&gt;</text><text class="sub" x="390" y="88">delete this = delete everything inside</text></g>
+      <g class="node azure" id="f-res"><rect x="80" y="104" width="500" height="150" rx="12"/><text x="100" y="130">🏭 Foundry resource · foundry-rrstudio-&lt;you&gt;</text><text class="sub" x="100" y="148">owns the endpoint + keys, billing, networking</text></g>
+      <g class="node" id="f-proj"><rect x="105" y="162" width="220" height="74" rx="10"/><text x="215" y="192" text-anchor="middle">🗂️ Project</text><text class="sub" x="215" y="212" text-anchor="middle">rrstudio-projects</text></g>
+      <g class="node" id="f-dep"><rect x="345" y="162" width="215" height="74" rx="10"/><text x="452" y="192" text-anchor="middle">🧠 Deployment</text><text class="sub" x="452" y="212" text-anchor="middle">gpt-4.1-mini</text></g>
+      <g class="node secret" id="f-keys"><rect x="610" y="120" width="215" height="110" rx="10"/><text x="717" y="150" text-anchor="middle">🔑 What your code needs</text><text class="sub" x="717" y="174" text-anchor="middle">1. endpoint URL</text><text class="sub" x="717" y="194" text-anchor="middle">2. API key</text><text class="sub" x="717" y="214" text-anchor="middle">3. deployment name</text></g>
+      <path class="link" id="f-l" d="M580,190 L610,180"/>
+    </svg>
+    <script type="application/json" class="arch-steps">
+      [
+        {"on":["f-sub"],"text":"The <b>subscription</b> is the billing account you created in S1."},
+        {"on":["f-rg"],"text":"A <b>resource group</b> is a folder. Put everything for the handbook in one, and clean-up is a single delete."},
+        {"on":["f-res"],"text":"The <b>Foundry resource</b> is the Azure service itself. It owns the <b>endpoint</b> (the web address your code calls) and the <b>keys</b>."},
+        {"on":["f-proj"],"text":"A <b>project</b> is your workspace inside Foundry: playgrounds, agents, evaluations and files for your builds. One project serves all the mini projects."},
+        {"on":["f-dep"],"text":"A <b>deployment</b> makes a model available to call, under a name you choose. Your code asks for the deployment by name, not the model."},
+        {"on":["f-keys","f-l"],"text":"Your code needs three values: <b>endpoint</b>, <b>key</b> and <b>deployment name</b>. You will copy them at the end of this page."}
+      ]
+    </script>
+    <figcaption>Subscription → resource group → Foundry resource → project and model deployment.</figcaption>
+  </figure>
+
+  <div class="callout warn">
+    <span class="title">Portal screens change</span>
+    Microsoft updates the Foundry portal often. If a button below has a slightly different name, look for the closest match, or follow the official quickstart: <a href="https://learn.microsoft.com/en-us/azure/ai-foundry/quickstarts/get-started-code" target="_blank" rel="noopener">Microsoft Foundry quickstart</a>. The concepts (resource, project, deployment, endpoint, key) stay the same.
+  </div>
+
+  <h2>Step 1 · Create the Foundry resource and project</h2>
+  <ol class="steps">
+    <li><strong>Open</strong> <a href="https://ai.azure.com" target="_blank" rel="noopener">ai.azure.com</a> and sign in with the same Microsoft account as your Azure subscription.</li>
+    <li><strong>Start a new project.</strong> Select <b>Create new</b> (or <b>Create a project</b>). If you are asked to choose between a <em>Foundry resource</em> and a <em>hub-based project</em>, choose the <b>Foundry resource</b> option. It is the current, recommended type.</li>
+    <li><strong>Name the project</strong> <code>rrstudio-projects</code>.</li>
+    <li><strong>Open “Advanced options”</strong> and set:
+      <ul>
+        <li><b>Subscription</b>: your Azure for Students or free subscription.</li>
+        <li><b>Resource group</b>: <b>Create new</b> → <code>rg-rrstudio-&lt;yourname&gt;</code>.</li>
+        <li><b>Foundry resource</b>: <code>foundry-rrstudio-&lt;yourname&gt;</code>. It must be unique across all of Azure, so add your initials or a number if it's taken.</li>
+        <li><b>Region</b>: <b>East US 2</b> or <b>Sweden Central</b>. These regions have the widest choice of models. If one fails later, the other usually works.</li>
+      </ul>
+    </li>
+    <li><strong>Select Create</strong> and wait 1–3 minutes.
+      <div class="you-should-see">your project's overview page, with <code>rrstudio-projects</code> at the top.</div></li>
+  </ol>
+
+  <h2>Step 2 · Deploy a model</h2>
+  <ol class="steps">
+    <li><strong>Open the model catalog.</strong> In your project, select <b>Discover</b> / <b>Model catalog</b> (or <b>Models + endpoints</b> → <b>Deploy model</b>).</li>
+    <li><strong>Search for <code>gpt-4.1-mini</code></strong> and open it. Read the model card: context length, pricing and capabilities.</li>
+    <li><strong>Select Deploy</strong> (or <b>Use this model</b>). In the settings:
+      <ul>
+        <li><b>Deployment name</b>: leave it as <code>gpt-4.1-mini</code>.</li>
+        <li><b>Deployment type</b>: <b>Global Standard</b> (explained below).</li>
+        <li>If you can customise it, set <b>Tokens per minute</b> to about <b>30K</b>. That is plenty for learning and leaves quota for later projects.</li>
+      </ul>
+    </li>
+    <li><strong>Select Deploy / Create.</strong>
+      <div class="you-should-see">the deployment details page with status <em>Succeeded</em>.</div></li>
+  </ol>
+
+  <h3>Why gpt-4.1-mini?</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Option</th><th>Verdict for learning</th></tr></thead>
+      <tbody>
+        <tr><td><strong>gpt-4.1-mini</strong> (our choice)</td><td>Low cost per token, fast, strong at following instructions, and supports <code>temperature</code>, which lets you see how parameters change answers.</td></tr>
+        <tr><td>A newer “mini” reasoning model (for example gpt-5-mini)</td><td>Smarter on hard problems, but slower. Reasoning models ignore or reject some parameters such as <code>temperature</code>. A good “take it further” swap.</td></tr>
+        <tr><td>A large flagship model</td><td>More capable, but costs several times more. You don't need it for these projects.</td></tr>
+        <tr><td>Open models (Llama, Phi, Mistral…)</td><td>Available in the same catalog. Some deploy differently. We use them in later projects to compare.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="muted">Models are retired over time. If <code>gpt-4.1-mini</code> is no longer listed, pick the newest general-purpose “mini” chat model and use its name everywhere this handbook says <code>gpt-4.1-mini</code>. <a href="https://learn.microsoft.com/en-us/azure/ai-foundry/openai/concepts/model-retirements" target="_blank" rel="noopener">Model retirement schedule</a></p>
+
+  <div class="callout concept">
+    <span class="title">Concept · deployment types</span>
+    <strong>Global Standard</strong>: you pay per token, and Azure routes your request to whichever region has capacity. It is the cheapest and most available option, so it is ours.
+    <strong>Standard / Data Zone</strong>: your data is processed in one region or geography, for compliance needs.
+    <strong>Provisioned</strong>: you reserve capacity by the hour. That is for production workloads with steady traffic, and far too expensive for learning.
+  </div>
+
+  <h2>Step 3 · Test it in the playground</h2>
+  <ol class="steps">
+    <li><strong>Open the playground</strong> from the deployment page (<b>Open in playground</b>), or from <b>Playgrounds → Chat</b>.</li>
+    <li><strong>Add instructions</strong> (system message): <code>You are a friendly course advisor for BrightPath Institute. Keep answers under 80 words.</code></li>
+    <li><strong>Ask:</strong> <code>I know basic Excel and want a data job. What should I learn first?</code>
+      <div class="you-should-see">a short, friendly answer that stays in the course-advisor role.</div></li>
+    <li><strong>Select “View code”</strong> and look at it. It shows how the same call is made from Python. You will write this yourself in M1.</li>
+  </ol>
+
+  <h2 id="values">Step 4 · Collect your three values</h2>
+  <p>Your code needs an <strong>endpoint</strong>, a <strong>key</strong> and a <strong>deployment name</strong>. The most reliable place to find the first two is the Azure portal:</p>
+  <ol class="steps">
+    <li><strong>Open</strong> <a href="https://portal.azure.com" target="_blank" rel="noopener">portal.azure.com</a> → search <b>Resource groups</b> → open <code>rg-rrstudio-&lt;yourname&gt;</code> → select your Foundry resource <code>foundry-rrstudio-&lt;yourname&gt;</code>.</li>
+    <li><strong>In the left menu</strong>, go to <b>Resource Management</b> → <b>Keys and Endpoint</b>.</li>
+    <li><strong>Copy KEY 1</strong> and the endpoint. Your code will use the <em>Azure OpenAI</em> form of the endpoint:
+      <pre data-shell="Your endpoint looks like this"><code>https://foundry-rrstudio-&lt;yourname&gt;.openai.azure.com/</code></pre>
+      If the page lists several endpoints, use the one ending in <code>.openai.azure.com/</code>. The same values also appear on your project's overview page in ai.azure.com.</li>
+    <li><strong>Store them privately</strong>, for example in a password manager or a note that is not synced anywhere public. You will paste them into a <code>.env</code> file in M1.
+      <div class="you-should-see">three values: endpoint, key and <code>gpt-4.1-mini</code>.</div></li>
+  </ol>
+
+  <div class="callout risk">
+    <span class="title">Treat the key like a password</span>
+    Anyone with your endpoint and key can use your model and spend your credit. Never commit it to GitHub, paste it into chats, or show it in screenshots or videos. There are two keys so you can rotate them: switch your app to KEY 2, then regenerate KEY 1, with no downtime. From the minor projects onwards we drop keys entirely and use <strong>Microsoft Entra ID (keyless)</strong> sign-in.
+  </div>
+
+  <h2 id="quota">If the deployment fails</h2>
+  <details class="fix"><summary>“Insufficient quota” / “quota exceeded”</summary>
+    <p>Your subscription has a tokens-per-minute (TPM) limit for each model and region. Lower the <b>Tokens per minute</b> slider to 10K, or delete an old deployment you don't need. You can check your limits under <b>Quota</b> / <b>Management</b> in the Foundry portal.</p></details>
+  <details class="fix"><summary>The model is not available in this region</summary>
+    <p>Create the Foundry resource in a different region (East US 2, Sweden Central or West US 3), or choose another “mini” model. Check the <a href="https://learn.microsoft.com/en-us/azure/ai-foundry/openai/concepts/models" target="_blank" rel="noopener">model availability table</a>.</p></details>
+  <details class="fix"><summary>“Your subscription type is not eligible” or no models are listed</summary>
+    <p>Some offers restrict certain models. Try another model family from the catalog first. If nothing deploys, an Azure free account (S1, Option 2) or a pay-as-you-go subscription with a budget alert (S4) is the fallback.</p></details>
+  <details class="fix"><summary>I can't create resources: “authorization failed”</summary>
+    <p>You need <em>Owner</em> or <em>Contributor</em> rights on the subscription. On your own student or free subscription you have them. On a work or college-managed subscription, ask the admin.</p></details>
+
+</div>
+</main>
+<script src="../assets/js/book.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "Data Analyst (fresher)": [
+    "Tell me about yourself and why you want to be a data analyst.",
+    "Describe a project where you cleaned messy data. What did you do and what was the result?",
+    "How would you explain a dashboard insight to a manager who doesn't know statistics?",
+    "Tell me about a time you made a mistake in your analysis. How did you handle it?"
+  ],
+  "Cloud / Azure support (fresher)": [
+    "Tell me about yourself and why you are interested in cloud computing.",
+    "A customer says their website on Azure is slow. What questions would you ask first?",
+    "Explain the difference between a resource group and a subscription to a non-technical person.",
+    "Describe a time you solved a technical problem under pressure."
+  ],
+  "Career switcher (any tech role)": [
+    "Walk me through your career so far and why you are switching to tech now.",
+    "What skills from your previous job will help you in this role?",
+    "Tell me about something you built or learned on your own in the last six months.",
+    "Where do you see yourself two years after this switch?"
+  ]
+}

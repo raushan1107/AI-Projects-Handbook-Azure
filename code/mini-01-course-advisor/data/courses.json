@@ -1,0 +1,74 @@
+[
+  {
+    "name": "Python Foundations",
+    "duration": "6 weeks",
+    "mode": "Online, evenings",
+    "fee_inr": 9000,
+    "prerequisites": "None",
+    "outcome": "Write Python scripts, work with files and APIs",
+    "next_batch": "12 January 2027"
+  },
+  {
+    "name": "Data Analytics with Excel and Power BI",
+    "duration": "8 weeks",
+    "mode": "Hybrid (Noida + online)",
+    "fee_inr": 18000,
+    "prerequisites": "Basic Excel",
+    "outcome": "Build dashboards and reports; entry-level data analyst roles",
+    "next_batch": "5 January 2027"
+  },
+  {
+    "name": "SQL for Data Careers",
+    "duration": "4 weeks",
+    "mode": "Online, weekends",
+    "fee_inr": 7000,
+    "prerequisites": "None",
+    "outcome": "Query and analyse databases confidently",
+    "next_batch": "9 January 2027"
+  },
+  {
+    "name": "Azure Cloud Fundamentals",
+    "duration": "4 weeks",
+    "mode": "Online, evenings",
+    "fee_inr": 8000,
+    "prerequisites": "None",
+    "outcome": "Understand cloud concepts; prepares for AZ-900",
+    "next_batch": "19 January 2027"
+  },
+  {
+    "name": "Generative AI App Development on Azure",
+    "duration": "10 weeks",
+    "mode": "Hybrid (Noida + online)",
+    "fee_inr": 32000,
+    "prerequisites": "Python Foundations or equivalent",
+    "outcome": "Build GenAI apps and agents; prepares for AI-103",
+    "next_batch": "2 February 2027"
+  },
+  {
+    "name": "AI Fundamentals for Everyone",
+    "duration": "3 weeks",
+    "mode": "Online, self-paced with weekly live session",
+    "fee_inr": 5000,
+    "prerequisites": "None",
+    "outcome": "Use AI tools at work; prepares for AI-901",
+    "next_batch": "Any Monday"
+  },
+  {
+    "name": "Full-Stack Web Development",
+    "duration": "16 weeks",
+    "mode": "Classroom, Noida",
+    "fee_inr": 45000,
+    "prerequisites": "Basic computer skills",
+    "outcome": "Build and deploy web apps; junior developer roles",
+    "next_batch": "26 January 2027"
+  },
+  {
+    "name": "Interview and Career Readiness",
+    "duration": "2 weeks",
+    "mode": "Online, weekends",
+    "fee_inr": 3000,
+    "prerequisites": "None",
+    "outcome": "Resume, LinkedIn and mock interviews",
+    "next_batch": "Every other Saturday"
+  }
+]

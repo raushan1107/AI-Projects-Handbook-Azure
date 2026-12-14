@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Budget alerts and clean-up · Build, Ship, Get Hired</title>
+  <link rel="stylesheet" href="../assets/css/book.css">
+</head>
+<body data-root="../" data-page="costs">
+<main>
+<div class="content">
+
+  <p class="eyebrow">Setup · S4</p>
+  <h1>Budget alerts and clean-up</h1>
+  <p class="lead">Cloud bills surprise people who don't watch them. This page shows how Azure AI is charged, how to get an email before you overspend, how to delete everything safely, and what to do if a key leaks.</p>
+
+  <h2>How you are charged</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Thing</th><th>Charged when…</th><th>Typical cost in this handbook</th></tr></thead>
+      <tbody>
+        <tr><td>Foundry resource and project</td><td>Never on their own: they are containers</td><td>₹0</td></tr>
+        <tr><td>Model deployment (Global Standard)</td><td>Only when you send requests: per <strong>token</strong> in and out</td><td>A whole mini project usually costs a few rupees (well under US$0.50)</td></tr>
+        <tr><td>Speech, Language, Vision, Document Intelligence</td><td>Per request, per minute of audio or per page. Many have a free monthly tier.</td><td>Usually ₹0–50 per project</td></tr>
+        <tr><td>Azure AI Search, Container Apps, databases</td><td>Some of these are charged <strong>per hour while they exist</strong>, even unused</td><td>The minor and major projects say exactly what to delete and when</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout concept">
+    <span class="title">Concept · tokens</span>
+    Models read and write text in <strong>tokens</strong>, chunks of about ¾ of an English word. You pay for input tokens (your prompt, the chat history and the instructions) and output tokens (the answer). Long chat histories cost more, because every message resends the history. <a href="https://raushan1107.github.io/From-AI-to-Agents-Handbook/chapters/04-genai-apps.html" target="_blank" rel="noopener">From AI to Agents · Ch 4</a> explains why. Current prices: <a href="https://azure.microsoft.com/pricing/details/cognitive-services/openai-service/" target="_blank" rel="noopener">Azure OpenAI pricing</a>.
+  </div>
+
+  <h2>Create a budget alert</h2>
+  <ol class="steps">
+    <li><strong>Open</strong> <a href="https://portal.azure.com" target="_blank" rel="noopener">portal.azure.com</a> → search <b>Cost Management</b> → open it → <b>Budgets</b>. Check that the <em>Scope</em> at the top is your subscription.</li>
+    <li><strong>Select + Add.</strong> Name it <code>learning-budget</code>, reset period <b>Monthly</b>, amount <b>5</b> (in your billing currency; adjust to what you are comfortable with). Select <b>Next</b>.</li>
+    <li><strong>Add alert conditions</strong>: Actual 50%, Actual 80%, Actual 100%, and Forecasted 100%. Enter your email under <b>Alert recipients</b>.</li>
+    <li><strong>Select Create.</strong>
+      <div class="you-should-see"><code>learning-budget</code> in the budgets list.</div></li>
+  </ol>
+  <div class="callout warn">
+    <span class="title">A budget alerts you; it does not stop spending</span>
+    Azure emails you when you cross a threshold, and cost data can lag by several hours. The real protection is the habit in the next section: delete what you don't need when you finish. On Azure for Students and the free account, services stop when your credit runs out, so you cannot be charged by surprise.
+  </div>
+
+  <h2 id="cleanup">Clean up after a project</h2>
+  <p>Each project ends with a <strong>Clean up</strong> section that says exactly what to delete. Two ways to do it:</p>
+  <div class="grid two">
+    <div class="card">
+      <h4>Keep the shared setup (usual)</h4>
+      <p>Your Foundry resource and model deployment cost nothing while idle, so keep them for the next project. Delete only the extra resources a project created. The project page lists them.</p>
+    </div>
+    <div class="card">
+      <h4>Delete everything (when you finish the handbook or take a long break)</h4>
+      <p>Portal → <b>Resource groups</b> → <code>rg-rrstudio-&lt;yourname&gt;</code> → <b>Delete resource group</b> → type the name to confirm → <b>Delete</b>. Everything inside is removed.</p>
+    </div>
+  </div>
+  <details class="fix"><summary>“The name is already in use” when I recreate a Foundry resource with the same name</summary>
+    <p>Deleted Foundry (Azure AI services) resources are kept in a <em>soft-deleted</em> state for 48 hours so they can be recovered. To reuse the name straight away: portal → search <b>Foundry</b> or <b>Azure AI services</b> → <b>Manage deleted resources</b> → select it → <b>Purge</b>. <a href="https://learn.microsoft.com/en-us/azure/ai-services/recover-purge-resources" target="_blank" rel="noopener">Recover or purge deleted resources</a></p>
+  </details>
+
+  <h2 id="leaked-key">If a key leaks</h2>
+  <p>It happens to professionals too: a key committed to GitHub, or visible in a screenshot. Bots scan public GitHub within minutes, so act straight away:</p>
+  <ol class="steps">
+    <li><strong>Regenerate the key.</strong> Portal → your Foundry resource → <b>Keys and Endpoint</b> → <b>Regenerate Key 1</b> (or whichever key leaked). The old key stops working at once.</li>
+    <li><strong>Update your <code>.env</code></strong> with the new key.</li>
+    <li><strong>Remove the key from your repository.</strong> Deleting the line in a new commit is <em>not</em> enough, because it is still in the history. Since you have already regenerated it, the leaked value is useless. For a clean history on a small learning repo, the simplest fix is to delete the GitHub repository and push a fresh one with <code>.env</code> in <code>.gitignore</code>.</li>
+    <li><strong>Check costs</strong> in Cost Management for unexpected usage over the last day.</li>
+  </ol>
+  <div class="callout tip">
+    <span class="title">Prevention</span>
+    GitHub <a href="https://docs.github.com/en/code-security/secret-scanning/introduction/about-push-protection" target="_blank" rel="noopener">push protection</a> blocks many known secret formats before they are pushed, and it is on by default for public repositories. Every project's <code>.gitignore</code> excludes <code>.env</code> from the first commit.
+  </div>
+
+</div>
+</main>
+<script src="../assets/js/book.js"></script>
+</body>
+</html>

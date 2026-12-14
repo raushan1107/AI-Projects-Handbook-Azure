@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>M2 · Product Copy Studio · Build, Ship, Get Hired</title>
+  <meta name="description" content="Generate on-brand e-commerce listings as validated JSON with prompt engineering, few-shot examples and structured outputs on Microsoft Foundry.">
+  <link rel="stylesheet" href="../assets/css/book.css">
+</head>
+<body data-root="../" data-page="mini-02">
+<main>
+<div class="content">
+
+  <p class="eyebrow">Mini project · M2</p>
+  <h1>Product Copy Studio</h1>
+  <p class="lead">Turn raw product facts into on-brand listings that come back as <strong>valid JSON every time</strong>, ready for a store's database. Along the way you'll measure how much prompt engineering really matters.</p>
+
+  <div class="meta-strip">
+    <div><b>Time</b><span>1.5–2 hours</span></div>
+    <div><b>Level</b><span>Beginner</span></div>
+    <div><b>Azure cost</b><span>Under ₹15</span></div>
+    <div><b>Industry</b><span>E-commerce</span></div>
+    <div><b>Skills</b><span>Prompt patterns · few-shot · structured outputs</span></div>
+  </div>
+
+  <div class="callout tip">
+    <span class="title">Builds on M1</span>
+    You reuse the same Foundry deployment, the same <code>.env</code> values and the same client code from <a href="mini-01-course-advisor.html">M1 · Course Advisor Chat</a>. If you skipped M1, do <a href="../setup/index.html">Setup</a> first.
+  </div>
+
+  <!-- ============================================================= -->
+  <h2 id="brief">🏢 The brief</h2>
+  <div class="callout story">
+    <span class="title">From: Arjun, Catalogue Manager, ShopNest</span>
+    "We add about 200 products a month, and every listing is written by hand. Some titles are 30 characters and some are 150, one writer calls everything 'the best', and someone forgot SEO keywords for a whole month. Then our web team copies the text from Google Docs into the database field by field. I want to upload product facts and get back <strong>finished listings in our exact database format</strong>, following our brand rules, with anything doubtful flagged for a human. Not a chatbot. A tool."
+  </div>
+  <p><strong>Raushan's note:</strong> "In M1 the output was for a human to read. Here it's for a <em>program</em> to read, and programs don't forgive a missing comma. That changes everything about how we call the model."</p>
+
+  <!-- ============================================================= -->
+  <h2 id="outcome">🎯 What you will build</h2>
+  <div class="grid two">
+    <div class="card">
+      <h4>Features</h4>
+      <ul>
+        <li><strong>Prompt Lab</strong>: one product written at three prompt levels, side by side</li>
+        <li><strong>Structured listing</strong>: 7 fields returned as a typed Python object, never broken JSON</li>
+        <li>A <strong>fixed category list</strong> the model cannot break out of</li>
+        <li><strong>Brand-rule checks</strong> in code: lengths, counts, banned claims, no prices</li>
+        <li><strong>Batch export</strong> of the whole catalogue to <code>listings.json</code>, from the UI or the command line</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>In an interview, you can say…</h4>
+      <p>"I built a listing generator that returns schema-valid JSON using structured outputs with a Pydantic model, so downstream code never has to parse free text. I measured three prompt designs side by side and settled on role-and-rules instructions plus few-shot examples. Because a schema only guarantees shape, not quality, I added business-rule validation in code that flags listings for human review instead of auto-publishing them."</p>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
+  <h2 id="learn">📖 Learn the concepts first</h2>
+  <div class="learn-links">
+    <a class="book" href="https://raushan1107.github.io/From-AI-to-Agents-Handbook/chapters/04-genai-apps.html" target="_blank" rel="noopener"><b>From AI to Agents · Ch 4</b>Generative AI: prompts, instructions and outputs</a>
+    <a class="book" href="https://raushan1107.github.io/From-AI-to-Agents-Handbook/chapters/08-tools-mcp.html" target="_blank" rel="noopener"><b>From AI to Agents · Ch 8</b>Tools, APIs and function calling (structured output is the foundation)</a>
+    <a class="ms" href="https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/structured-outputs" target="_blank" rel="noopener"><b>Microsoft Learn</b>Structured outputs in Azure OpenAI</a>
+    <a class="ms" href="https://learn.microsoft.com/en-us/azure/ai-foundry/openai/concepts/prompt-engineering" target="_blank" rel="noopener"><b>Microsoft Learn</b>Prompt engineering techniques (few-shot, clear instructions)</a>
+    <a class="ms" href="https://docs.pydantic.dev/latest/concepts/models/" target="_blank" rel="noopener"><b>Pydantic Docs</b>Models: describing data with Python classes</a>
+    <a class="yt" href="https://www.youtube.com/@engineeringprojectswithraushan" target="_blank" rel="noopener"><b>Build-along video</b>Engineering Projects with Raushan: M2 build-along</a>
+  </div>
+
+  <h3>The five ideas this project is built on</h3>
+  <div class="grid">
+    <div class="card"><h4>1 · Zero-shot vs few-shot</h4><p><strong>Zero-shot</strong>: you describe the task. <strong>Few-shot</strong>: you also <em>show</em> 2–3 finished examples. Models copy patterns very well, so examples fix tone and format faster than paragraphs of rules.</p></div>
+    <div class="card"><h4>2 · Role + rules</h4><p>Instructions that set a role (“senior copywriter for ShopNest”) and explicit rules (“never mention price”). This is the engineered prompt from M1, applied to writing.</p></div>
+    <div class="card"><h4>3 · Structured outputs</h4><p>You send a <strong>JSON schema</strong> with the request, and the model is <em>constrained</em> to produce JSON that matches it: every field present, correct types, only allowed values. It is not “please reply in JSON” and hoping.</p></div>
+    <div class="card"><h4>4 · Schema ≠ quality</h4><p>A schema guarantees <em>shape</em> (title is a string). It can't guarantee <em>quality</em> (the title is under 70 characters and honest). Business rules are checked by your code.</p></div>
+    <div class="card"><h4>5 · Human in the loop</h4><p>AI drafts and code checks, but anything that fails a rule goes to a person, not straight to the website. This is responsible AI in everyday form.</p></div>
+  </div>
+
+  <!-- ============================================================= -->
+  <h2 id="stack">🧰 Tech stack and prerequisites</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Tool</th><th>Role in this project</th><th>Why this one</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Microsoft Foundry</strong> + <code>gpt-4.1-mini</code></td><td>Writes the listings</td><td>Supports structured outputs, is cheap enough to run per product, and is already deployed from M1</td></tr>
+        <tr><td><strong><code>openai</code></strong> library, <code>responses.parse</code></td><td>Sends the schema and returns a parsed object</td><td>Converts a Pydantic class to a strict JSON schema, and the reply back to an object, in one call</td></tr>
+        <tr><td><strong>Pydantic</strong></td><td>Describes the listing's shape as a Python class</td><td>The standard way to define data shapes in Python, also used by FastAPI. Learn once, use everywhere.</td></tr>
+        <tr><td><strong>Streamlit</strong></td><td>Three-tab tool UI</td><td>Tabs, columns, progress bars and downloads, all in Python</td></tr>
+        <tr><td><strong><code>csv</code></strong> (built-in)</td><td>Reads the product facts</td><td>Merchandising teams export spreadsheets as CSV. No extra library needed.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Before you start</h3>
+  <ul class="checklist" id="prereq">
+    <li>You completed <a href="mini-01-course-advisor.html">M1</a>, or at least <a href="../setup/index.html">Setup S0–S4</a>.</li>
+    <li>You have your <strong>endpoint, key and deployment name</strong> (the same <code>.env</code> values as M1).</li>
+    <li>Your deployment is <code>gpt-4.1-mini</code> or another model that supports structured outputs. See the <a href="https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/structured-outputs" target="_blank" rel="noopener">supported models list</a>.</li>
+  </ul>
+
+  <!-- ============================================================= -->
+  <h2 id="architecture">🗺️ Architecture</h2>
+  <figure class="arch" data-arch data-intro="Press <b>Play</b> to follow one product from a CSV row to a row in the store's database.">
+    <svg viewBox="0 0 920 400" role="img" aria-label="Architecture: CSV, prompts and schema go to Foundry; parsed listing is checked and exported">
+      <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
+      <rect class="zone" x="10" y="20" width="600" height="365" rx="14"/><text class="zone-label" x="26" y="42">Your code</text>
+      <rect class="zone" x="640" y="20" width="270" height="365" rx="14"/><text class="zone-label" x="656" y="42">Microsoft Azure</text>
+
+      <g class="node local" id="b-csv"><rect x="30" y="60" width="150" height="56" rx="10"/><text x="105" y="85" text-anchor="middle">📄 products.csv</text><text class="sub" x="105" y="103" text-anchor="middle">raw facts</text></g>
+      <g class="node local" id="b-voice"><rect x="30" y="130" width="150" height="56" rx="10"/><text x="105" y="155" text-anchor="middle">📝 brand_voice.md</text><text class="sub" x="105" y="173" text-anchor="middle">role + rules</text></g>
+      <g class="node local" id="b-ex"><rect x="30" y="200" width="150" height="56" rx="10"/><text x="105" y="225" text-anchor="middle">🧾 examples.json</text><text class="sub" x="105" y="243" text-anchor="middle">2 perfect listings</text></g>
+      <g class="node local" id="b-schema"><rect x="30" y="270" width="150" height="56" rx="10"/><text x="105" y="295" text-anchor="middle">📐 ProductListing</text><text class="sub" x="105" y="313" text-anchor="middle">schema.py</text></g>
+
+      <g class="node local" id="b-cw"><rect x="235" y="150" width="160" height="90" rx="12"/><text x="315" y="185" text-anchor="middle">🧠 copywriter.py</text><text class="sub" x="315" y="205" text-anchor="middle">responses.parse(</text><text class="sub" x="315" y="221" text-anchor="middle">text_format=…)</text></g>
+
+      <g class="node local" id="b-check"><rect x="440" y="150" width="150" height="90" rx="12"/><text x="515" y="185" text-anchor="middle">✅ check_listing</text><text class="sub" x="515" y="205" text-anchor="middle">brand rules</text><text class="sub" x="515" y="221" text-anchor="middle">in code</text></g>
+      <g class="node local" id="b-ready"><rect x="440" y="270" width="150" height="50" rx="10"/><text x="515" y="300" text-anchor="middle">📦 listings.json</text></g>
+      <g class="node secret" id="b-human"><rect x="440" y="60" width="150" height="56" rx="10"/><text x="515" y="85" text-anchor="middle">🙋 Human review</text><text class="sub" x="515" y="103" text-anchor="middle">only if a rule fails</text></g>
+
+      <g class="node azure" id="b-endpoint"><rect x="660" y="80" width="230" height="70" rx="12"/><text x="775" y="110" text-anchor="middle">🌐 /openai/v1/responses</text><text class="sub" x="775" y="130" text-anchor="middle">request + JSON schema</text></g>
+      <g class="node azure" id="b-model"><rect x="660" y="180" width="230" height="90" rx="12"/><text x="775" y="212" text-anchor="middle">🤖 gpt-4.1-mini</text><text class="sub" x="775" y="232" text-anchor="middle">constrained decoding:</text><text class="sub" x="775" y="248" text-anchor="middle">can only write valid JSON</text></g>
+      <g class="node azure" id="b-json"><rect x="660" y="295" width="230" height="60" rx="10"/><text x="775" y="322" text-anchor="middle">{ "title": …, "category": … }</text><text class="sub" x="775" y="340" text-anchor="middle">matches the schema</text></g>
+
+      <path class="link" id="b-l1" d="M180,88 C210,88 215,170 235,175"/>
+      <path class="link" id="b-l2" d="M180,158 L235,185"/>
+      <path class="link" id="b-l3" d="M180,228 L235,210"/>
+      <path class="link" id="b-l4" d="M180,298 C210,298 215,230 235,225"/>
+      <path class="link" id="b-l5" d="M330,150 C330,-5 630,-5 660,108"/>
+      <path class="link" id="b-l6" d="M775,150 L775,180"/>
+      <path class="link" id="b-l7" d="M775,270 L775,295"/>
+      <path class="link" id="b-l8" d="M660,335 C560,375 320,375 315,240"/>
+      <path class="link" id="b-l9" d="M395,195 L440,195"/>
+      <path class="link" id="b-l10" d="M515,240 L515,270"/>
+      <path class="link" id="b-l11" d="M515,150 L515,116"/>
+    </svg>
+    <script type="application/json" class="arch-steps">
+      [
+        {"on":["b-csv","b-l1","b-cw"],"text":"One CSV row (name, material, size, features) becomes a clean, labelled block of <b>facts</b>. The model will only ever see facts, never the price."},
+        {"on":["b-voice","b-ex","b-l2","b-l3","b-cw"],"text":"The <b>brand voice</b> becomes the instructions. The two <b>examples</b> become a fake earlier conversation (facts → perfect listing). That is <b>few-shot</b>."},
+        {"on":["b-schema","b-l4","b-cw"],"text":"The <b>ProductListing</b> Pydantic class is converted by the SDK into a strict <b>JSON schema</b>: 7 required fields, and <code>category</code> limited to 5 values."},
+        {"on":["b-cw","b-l5","b-endpoint"],"text":"One request goes to Foundry carrying instructions + examples + facts + the schema (in <code>text.format</code>)."},
+        {"on":["b-endpoint","b-l6","b-model"],"text":"With structured outputs, the model's token choices are <b>constrained</b>, so it simply cannot produce a missing field, a wrong type or a sixth category."},
+        {"on":["b-model","b-l7","b-json","b-l8","b-cw"],"text":"The JSON comes back and the SDK turns it into a <b>ProductListing</b> object. No manual parsing, no <code>json.loads</code> crash."},
+        {"on":["b-cw","b-l9","b-check"],"text":"<b>check_listing</b> applies ShopNest's rules: title ≤ 70 characters, 3–5 bullets, no banned claims, no price."},
+        {"on":["b-check","b-l10","b-ready","b-l11","b-human"],"text":"Passes → <b>listings.json</b>, ready to import. Fails → flagged for a <b>human</b> with the exact reasons. Nothing doubtful auto-publishes."}
+      ]
+    </script>
+    <figcaption>M2 architecture. The schema controls the shape, the rules control the quality, and a human handles the exceptions.</figcaption>
+  </figure>
+
+  <h3>Why this design? (and what we didn't choose)</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Decision</th><th>We chose</th><th>Alternatives</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Getting JSON back</td><td><strong>Structured outputs</strong> (strict JSON schema)</td><td>“Reply in JSON” in the prompt; JSON mode; function calling</td><td>“Please reply in JSON” works most of the time, which in a batch of 200 means some failures. JSON mode guarantees valid JSON but not <em>your</em> fields. Function calling is for when the model chooses to call tools (N2). Structured outputs guarantee your exact schema.</td></tr>
+        <tr><td>Defining the schema</td><td><strong>Pydantic class</strong></td><td>A hand-written JSON schema</td><td>Same result, far less typing. You also get a real Python object with autocomplete, and <code>model_dump()</code> for saving.</td></tr>
+        <tr><td>Length limits</td><td><strong>Checked in code</strong></td><td><code>Field(max_length=70)</code> in the schema</td><td>Not every strict-schema implementation accepts length constraints, and an over-long title is a quality issue to flag, not a reason to fail the request.</td></tr>
+        <tr><td>Showing the style</td><td><strong>Few-shot as earlier messages</strong></td><td>Examples pasted inside the instructions</td><td>Fake user → assistant turns are the clearest way to say “when you see facts like this, reply like that”, and the assistant turns are already in the exact JSON format.</td></tr>
+        <tr><td>Temperature</td><td><strong>0.7</strong></td><td>0 (deterministic)</td><td>Marketing copy benefits from some variety. The schema and rules keep it safe. For extracting facts, as in M6, we'd use 0.</td></tr>
+        <tr><td>Batch strategy</td><td><strong>One call per product</strong></td><td>All products in one call; the Batch API</td><td>One product per call keeps each prompt small and isolates failures (one bad product doesn't sink the batch). For thousands of products overnight, the <a href="https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/batch" target="_blank" rel="noopener">Batch API</a> is about 50% cheaper. That's a <em>Take it further</em> task.</td></tr>
+        <tr><td>Failures</td><td><strong>Flag for a human</strong></td><td>Auto-retry until it passes; auto-publish</td><td>Retrying hides problems and costs tokens. Auto-publishing puts mistakes in front of customers. Flagging keeps people in control.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ============================================================= -->
+  <h2 id="build">🛠️ Build it step by step</h2>
+  <pre data-file="Project structure" data-nocopy><code>product-copy-studio/
+├── .env / .env.example / .gitignore / AGENTS.md / README.md / requirements.txt
+├── schema.py            ← ProductListing (shape) + check_listing (rules)
+├── copywriter.py        ← client, prompts, Prompt Lab levels, structured generation
+├── app.py               ← Streamlit: Prompt Lab · Structured listing · Batch export
+├── generate_all.py      ← the same batch, from the command line
+├── data/products.csv    ← 6 products exported by the catalogue team
+└── prompts/
+    ├── brand_voice.md   ← role + rules
+    └── examples.json    ← 2 perfect listings (few-shot)</code></pre>
+
+  <ol class="steps">
+    <li><strong>Create the folder <code>product-copy-studio</code>, open it in VS Code, and create and activate a virtual environment</strong> exactly as in <a href="mini-01-course-advisor.html#build">M1 steps 1–2</a>.
+      <div class="you-should-see"><code>(.venv)</code> at the start of your terminal prompt.</div></li>
+
+    <li><strong>Create <code>requirements.txt</code> and install.</strong> New this time: <code>pydantic</code>. The <code>openai</code> library already uses it, but we list it because <em>our</em> code imports it directly. Always list what you import.
+      <pre data-file="requirements.txt"><code><!--code:mini-02-product-copy/requirements.txt-->openai&gt;=2.0,&lt;3
+pydantic&gt;=2.0,&lt;3
+streamlit&gt;=1.50,&lt;2
+python-dotenv&gt;=1.0,&lt;2<!--/code--></code></pre>
+      <pre data-shell="Terminal (with .venv active)"><code class="lang-sh">pip install -r requirements.txt</code></pre></li>
+
+    <li><strong>Create <code>.gitignore</code>, then <code>.env.example</code>, then <code>.env</code>.</strong> <code>.gitignore</code> now also skips <code>output/</code>, because generated files don't belong in Git. Your <code>.env</code> has the <strong>same three values as M1</strong>: copy that file over.
+      <pre data-file=".gitignore"><code><!--code:mini-02-product-copy/.gitignore--># Secrets - never commit
+.env
+
+# Generated files
+output/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Editors / OS
+.vscode/
+.DS_Store
+Thumbs.db<!--/code--></code></pre>
+      <pre data-file=".env.example"><code><!--code:mini-02-product-copy/.env.example--># Copy this file to .env and replace the placeholder values.
+# .env is listed in .gitignore - it never goes to GitHub.
+
+# Azure portal -&gt; your Foundry resource -&gt; Keys and Endpoint
+AZURE_OPENAI_ENDPOINT=https://&lt;your-foundry-resource&gt;.openai.azure.com/
+AZURE_OPENAI_API_KEY=&lt;paste-key-1-here&gt;
+
+# The name you gave the model deployment in Foundry (Setup S3)
+AZURE_OPENAI_DEPLOYMENT=gpt-4.1-mini<!--/code--></code></pre></li>
+
+    <li><strong>Add the product data.</strong> Create <code>data/products.csv</code>. Note that <code>features</code> are separated by semicolons inside one column, and values containing commas are wrapped in quotes. That is standard CSV.
+      <pre data-file="data/products.csv"><code><!--code:mini-02-product-copy/data/products.csv-->sku,name,category,material,dimensions,price_inr,features,audience
+SN-1001,Cast Iron Tawa,Cookware,Pre-seasoned cast iron,28 cm diameter,1299,naturally non-stick when seasoned; works on gas and induction; heats evenly for rotis and dosas; long handle,home cooks who make rotis and dosas daily
+SN-1002,Airtight Glass Jar Set,Storage,Borosilicate glass with bamboo lids,"Set of 4, 750 ml each",1499,airtight silicone ring; see-through; microwave safe without lid; stackable,families storing dals and snacks through monsoon humidity
+SN-1003,Copper Water Bottle,Tableware,Pure copper with lacquered outer finish,1 litre,899,leak-proof cap; traditional water storage; easy-grip hammered design,people who drink water stored in copper
+SN-1004,Bamboo Cutlery Organiser,Storage,Natural bamboo,"40 x 32 x 5 cm, 5 compartments",749,expandable width; moisture resistant finish; fits most drawers,small kitchens that need tidy drawers
+SN-1005,Ceramic Dinner Plate Set,Tableware,Stoneware ceramic,"Set of 6, 27 cm",2199,microwave and dishwasher safe; chip-resistant glaze; matte earthy colours,families and hosts who serve guests often
+SN-1006,Microfibre Cleaning Cloths,Cleaning,Microfibre,"Pack of 8, 40 x 40 cm",399,lint-free; absorbs up to 7 times its weight; machine washable; reusable for months,anyone cleaning kitchens and glass surfaces<!--/code--></code></pre></li>
+
+    <li><strong>Write the brand voice.</strong> Create <code>prompts/brand_voice.md</code>. Compare it with M1's system prompt: same structure (role, then style, then hard rules), for a different job.
+      <pre data-file="prompts/brand_voice.md"><code><!--code:mini-02-product-copy/prompts/brand_voice.md-->You are the senior copywriter for ShopNest, an Indian online store for home and kitchen products.
+You turn product facts into listings that help shoppers decide quickly and honestly.
+
+## Brand voice
+- Warm, practical and clear, like a helpful friend who cooks and organises a lot. Simple Indian English.
+- Lead with the benefit to daily life, then the feature that delivers it ("Keeps dal hot for hours: double-wall steel").
+- Mention Indian kitchens and homes where it fits (tadka, rotis, monsoon humidity, small flats), but don't force it.
+
+## Rules
+- Use ONLY the facts given. Never invent materials, sizes, certifications, warranties or awards.
+- Never mention price, discounts or delivery times. They change often.
+- Never use these claims: best, guaranteed, 100%, miracle, cheapest, No.1, world-class.
+- No brand names in the title. No emojis. No ALL CAPS.
+- Title: at most 70 characters. Meta description: at most 155 characters.
+- If a fact is unclear, leave it out rather than guess.<!--/code--></code></pre></li>
+
+    <li><strong>Add two perfect examples.</strong> Create <code>prompts/examples.json</code>. These are your few-shot examples. Each pairs the facts with the listing a great copywriter would produce. <em>Their quality sets the ceiling for everything the model writes</em>, so they must follow every rule themselves.
+      <details><summary>Show the full <code>prompts/examples.json</code> (copy it)</summary>
+        <pre data-file="prompts/examples.json"><code><!--code:mini-02-product-copy/prompts/examples.json-->[
+  {
+    "facts": "Product name: Steel Lunch Box 3-Tier\nMaterial: Food-grade 304 stainless steel, silicone seal\nSize: 3 containers of 350 ml each\nKey features: leak-proof lid; fits in office bags; dishwasher safe; no plastic touches food\nMade for: office-goers and school children",
+    "listing": {
+      "title": "3-Tier Stainless Steel Lunch Box, Leak-Proof, 3 x 350 ml",
+      "category": "Storage",
+      "short_description": "Carry dal, sabzi and rotis separately without a single spill. Three food-grade steel containers stack into one slim box that slips into an office or school bag, and no plastic ever touches your food.",
+      "bullet_points": [
+        "Leak-proof silicone seal keeps gravies inside the box, not your bag",
+        "Food-grade 304 stainless steel: no plastic touches your food",
+        "Three 350 ml tiers for a full meal, packed separately",
+        "Slim stack fits easily in office and school bags",
+        "Dishwasher safe for quick cleaning after a busy day"
+      ],
+      "seo_keywords": ["steel lunch box", "3 tier tiffin box", "leak proof lunch box", "office tiffin steel", "school lunch box steel"],
+      "meta_description": "Leak-proof 3-tier stainless steel lunch box, 3 x 350 ml. Food-grade steel, fits office and school bags, dishwasher safe.",
+      "image_alt_text": "Three stacked stainless steel lunch containers with a locking lid and silicone seal"
+    }
+  },
+  {
+    "facts": "Product name: Cotton Bread Basket\nMaterial: Hand-woven cotton rope\nSize: 25 cm diameter, 10 cm high\nKey features: foldable; machine washable; keeps rotis warm when lined with cloth\nMade for: families who serve rotis and bread at the table",
+    "listing": {
+      "title": "Hand-Woven Cotton Roti and Bread Basket, Foldable, 25 cm",
+      "category": "Tableware",
+      "short_description": "Bring rotis to the table the homely way. This soft, hand-woven cotton basket keeps them warm when lined with a cloth, folds flat when not in use, and goes straight into the washing machine.",
+      "bullet_points": [
+        "Hand-woven cotton rope adds a warm, natural look to your table",
+        "Keeps rotis warm when lined with a cloth",
+        "Folds flat to save space in small kitchens",
+        "Machine washable, so it stays fresh"
+      ],
+      "seo_keywords": ["roti basket", "bread basket cotton", "chapati basket", "foldable bread basket", "handwoven table basket"],
+      "meta_description": "Hand-woven cotton roti and bread basket, 25 cm. Keeps rotis warm, folds flat and is machine washable.",
+      "image_alt_text": "Round hand-woven cotton rope basket holding folded rotis on a dining table"
+    }
+  }
+]<!--/code--></code></pre>
+      </details></li>
+
+    <li><strong>Define the shape and the rules: <code>schema.py</code>.</strong>
+      <pre data-file="schema.py"><code class="lang-py"><!--code:mini-02-product-copy/schema.py-->"""
+schema.py - the exact shape of a ShopNest product listing, plus the shop's rules.
+
+Two different kinds of checks live here:
+  1. The SCHEMA (ProductListing) - sent to the model. Structured outputs
+     guarantee the reply has exactly these fields and types.
+  2. The BUSINESS RULES (check_listing) - run by our code afterwards. A schema
+     can guarantee "title is a string" but not "title is under 70 characters
+     and contains no banned words". That is our job.
+"""
+
+import re
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+# The only categories ShopNest's website accepts. Using Literal turns this into
+# an "enum" in the JSON schema, so the model cannot invent a new category.
+Category = Literal["Cookware", "Storage", "Tableware", "Home decor", "Cleaning"]
+
+
+class ProductListing(BaseModel):
+    """One product listing, ready to save in the shop's database."""
+
+    title: str = Field(description="Product title, at most 70 characters: product type + key feature + size or variant. No brand name, no price.")
+    category: Category = Field(description="The single best-matching store category.")
+    short_description: str = Field(description="2 to 3 sentences (40-60 words) on who it is for and the main benefit.")
+    bullet_points: list[str] = Field(description="3 to 5 benefit-led bullet points, each under 20 words, each starting with a capital letter.")
+    seo_keywords: list[str] = Field(description="5 to 8 lowercase search phrases an Indian shopper would type.")
+    meta_description: str = Field(description="Search-engine snippet, at most 155 characters.")
+    image_alt_text: str = Field(description="Alt text describing the product photo for screen-reader users, under 125 characters.")
+
+
+# ---------------------------------------------------------------------------
+# ShopNest's brand rules, checked in code after the model replies
+# ---------------------------------------------------------------------------
+BANNED_WORDS = ["best", "guaranteed", "100%", "miracle", "cheapest", "no.1", "world-class"]
+
+
+def check_listing(listing: ProductListing, product: dict) -&gt; list[str]:
+    """Return a list of rule violations. An empty list means 'ready to publish'."""
+    issues = []
+    if len(listing.title) &gt; 70:
+        issues.append(f"Title is {len(listing.title)} characters (max 70).")
+    if len(listing.meta_description) &gt; 155:
+        issues.append(f"Meta description is {len(listing.meta_description)} characters (max 155).")
+    if not 3 &lt;= len(listing.bullet_points) &lt;= 5:
+        issues.append(f"{len(listing.bullet_points)} bullet points (need 3-5).")
+    if not 5 &lt;= len(listing.seo_keywords) &lt;= 8:
+        issues.append(f"{len(listing.seo_keywords)} SEO keywords (need 5-8).")
+    if len(listing.image_alt_text) &gt; 125:
+        issues.append("Alt text is longer than 125 characters.")
+
+    all_text = " ".join([listing.title, listing.short_description, listing.meta_description,
+                         *listing.bullet_points]).lower()
+    for word in BANNED_WORDS:
+        # (?&lt;!\w) and (?!\w) = "not part of a longer word", so "best," matches but "bestseller" doesn't
+        if re.search(rf"(?&lt;!\w){re.escape(word)}(?!\w)", all_text):
+            issues.append(f'Uses the banned claim "{word}".')
+    price = str(product.get("price_inr", "")).strip()
+    if (price and re.search(rf"(?&lt;!\d){price}(?!\d)", all_text)) or "₹" in all_text or "rs." in all_text:
+        issues.append("Mentions the price (prices change; keep them out of copy).")
+    return issues<!--/code--></code></pre></li>
+
+    <li><strong>Write the AI logic: <code>copywriter.py</code>.</strong> Sections 1 and 5 are the same as M1. Focus on sections 3 and 4.
+      <pre data-file="copywriter.py"><code class="lang-py"><!--code:mini-02-product-copy/copywriter.py-->"""
+copywriter.py - the AI logic for ShopNest's Product Copy Studio.
+
+Two jobs:
+  write_copy()       - free-text copy at three prompt "levels", for the Prompt Lab
+  generate_listing() - a STRUCTURED listing that always matches schema.ProductListing
+"""
+
+import csv
+import json
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+from openai import (
+    APIConnectionError,
+    AuthenticationError,
+    BadRequestError,
+    NotFoundError,
+    OpenAI,
+    RateLimitError,
+)
+
+from schema import ProductListing
+
+load_dotenv()
+HERE = Path(__file__).parent
+
+
+# ---------------------------------------------------------------------------
+# 1. Settings and client (same pattern as M1)
+# ---------------------------------------------------------------------------
+def get_settings() -&gt; dict:
+    env_names = {
+        "endpoint": "AZURE_OPENAI_ENDPOINT",
+        "api_key": "AZURE_OPENAI_API_KEY",
+        "deployment": "AZURE_OPENAI_DEPLOYMENT",
+    }
+    settings = {key: os.getenv(env, "").strip() for key, env in env_names.items()}
+    missing = [env_names[key] for key, value in settings.items() if not value]
+    if missing:
+        raise RuntimeError(
+            f"Missing settings: {', '.join(missing)}. "
+            "Copy .env.example to .env and fill in your values (see Setup S3)."
+        )
+    return settings
+
+
+def create_client(settings: dict) -&gt; OpenAI:
+    base_url = settings["endpoint"].rstrip("/") + "/openai/v1/"
+    return OpenAI(base_url=base_url, api_key=settings["api_key"])
+
+
+# ---------------------------------------------------------------------------
+# 2. Data and prompt files
+# ---------------------------------------------------------------------------
+def load_products() -&gt; list[dict]:
+    """Read the product facts the merchandising team exported as CSV."""
+    with open(HERE / "data" / "products.csv", encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def product_facts(product: dict) -&gt; str:
+    """Turn one CSV row into a clear, labelled block of facts for the prompt."""
+    features = "; ".join(x.strip() for x in product["features"].split(";"))
+    return (
+        f"Product name: {product['name']}\n"
+        f"Material: {product['material']}\n"
+        f"Size: {product['dimensions']}\n"
+        f"Key features: {features}\n"
+        f"Made for: {product['audience']}"
+    )
+
+
+BRAND_VOICE = (HERE / "prompts" / "brand_voice.md").read_text(encoding="utf-8")
+EXAMPLES = json.loads((HERE / "prompts" / "examples.json").read_text(encoding="utf-8"))
+
+
+def few_shot_messages() -&gt; list[dict]:
+    """Each example becomes a fake earlier exchange: the facts (user) and the
+    ideal listing (assistant). The model copies the pattern - that is few-shot."""
+    messages = []
+    for ex in EXAMPLES:
+        messages.append({"role": "user", "content": ex["facts"]})
+        messages.append({"role": "assistant", "content": json.dumps(ex["listing"], ensure_ascii=False)})
+    return messages
+
+
+# ---------------------------------------------------------------------------
+# 3. Prompt Lab: the same product at three prompt levels (free text)
+# ---------------------------------------------------------------------------
+LEVELS = {
+    1: "Basic: one-line request",
+    2: "Engineered: role + rules (instructions)",
+    3: "Engineered + few-shot examples",
+}
+
+
+def write_copy(client: OpenAI, deployment: str, product: dict, level: int) -&gt; tuple[str, int]:
+    """Return (copy text, tokens used) for prompt level 1, 2 or 3."""
+    if level == 1:
+        request = {"input": f"Write a product description for {product['name']}."}
+    elif level == 2:
+        request = {"instructions": BRAND_VOICE, "input": product_facts(product)}
+    else:
+        request = {"instructions": BRAND_VOICE,
+                   "input": few_shot_messages() + [{"role": "user", "content": product_facts(product)}]}
+
+    response = client.responses.create(
+        model=deployment, temperature=0.7, max_output_tokens=500, store=False, **request
+    )
+    return response.output_text, response.usage.total_tokens
+
+
+# ---------------------------------------------------------------------------
+# 4. Structured output: a listing that ALWAYS matches the schema
+# ---------------------------------------------------------------------------
+def generate_listing(client: OpenAI, deployment: str, product: dict) -&gt; tuple[ProductListing, int]:
+    """Return (validated ProductListing, tokens used)."""
+    response = client.responses.parse(
+        model=deployment,
+        instructions=BRAND_VOICE,
+        input=few_shot_messages() + [{"role": "user", "content": product_facts(product)}],
+        text_format=ProductListing,  # the SDK turns the Pydantic class into a strict JSON schema
+        temperature=0.7,
+        max_output_tokens=800,
+        store=False,
+    )
+    listing = response.output_parsed  # already a ProductListing object, not a string
+    if listing is None:  # the model refused, or the answer was cut off
+        raise ValueError("The model did not return a listing (refusal or answer too long).")
+    return listing, response.usage.total_tokens
+
+
+# ---------------------------------------------------------------------------
+# 5. Friendly errors (same idea as M1)
+# ---------------------------------------------------------------------------
+def friendly_error(exc: Exception) -&gt; str:
+    if isinstance(exc, AuthenticationError):
+        return "🔑 The key was rejected (401). Check AZURE_OPENAI_API_KEY in .env."
+    if isinstance(exc, NotFoundError):
+        return "🔍 Not found (404). Check AZURE_OPENAI_DEPLOYMENT and that the endpoint ends in .openai.azure.com/"
+    if isinstance(exc, RateLimitError):
+        return "⏳ Too many requests (429). Wait 30 seconds, or raise your deployment's tokens-per-minute limit."
+    if isinstance(exc, APIConnectionError):
+        return "🌐 Could not reach Azure. Check your internet connection and AZURE_OPENAI_ENDPOINT."
+    if isinstance(exc, BadRequestError) and "content_filter" in str(exc):
+        return "🛡️ Blocked by Azure's content filter. Check the product text."
+    if isinstance(exc, BadRequestError) and "response_format" in str(exc).lower():
+        return "🧩 This model or API version doesn't support structured outputs. Use gpt-4.1-mini (Setup S3)."
+    if isinstance(exc, BadRequestError):
+        return f"⚠️ The request was rejected (400): {exc.message}"
+    return f"⚠️ {exc}"<!--/code--></code></pre></li>
+
+    <li><strong>Build the UI: <code>app.py</code>.</strong>
+      <pre data-file="app.py"><code class="lang-py"><!--code:mini-02-product-copy/app.py-->"""
+app.py - ShopNest Product Copy Studio (Streamlit UI only).
+
+Run with:  streamlit run app.py
+Tab 1 compares prompt levels. Tab 2 generates one structured listing.
+Tab 3 generates listings for every product and offers a JSON download.
+"""
+
+import json
+
+import streamlit as st
+
+from copywriter import (
+    LEVELS,
+    create_client,
+    friendly_error,
+    generate_listing,
+    get_settings,
+    load_products,
+    write_copy,
+)
+from schema import check_listing
+
+st.set_page_config(page_title="ShopNest Product Copy Studio", page_icon="🛒", layout="wide")
+st.title("🛒 ShopNest Product Copy Studio")
+st.caption("Turn product facts into consistent, on-brand listings your store can save.")
+
+
+@st.cache_resource
+def load_client():
+    settings = get_settings()
+    return create_client(settings), settings["deployment"]
+
+
+try:
+    client, deployment = load_client()
+    products = load_products()
+except Exception as exc:
+    st.error(str(exc))
+    st.stop()
+
+names = [p["name"] for p in products]
+tab_lab, tab_one, tab_batch = st.tabs(["🧪 Prompt Lab", "📦 Structured listing", "📚 Batch export"])
+
+# ---------------------------------------------------------------------------
+# Tab 1: same product, three prompt levels, side by side
+# ---------------------------------------------------------------------------
+with tab_lab:
+    st.subheader("How much does the prompt matter?")
+    choice = st.selectbox("Product", names, key="lab_product")
+    product = products[names.index(choice)]
+    with st.expander("Product facts from the CSV"):
+        st.json(product)
+
+    if st.button("Write copy at all 3 levels", type="primary"):
+        columns = st.columns(3)
+        for level, column in zip(LEVELS, columns):
+            with column:
+                st.markdown(f"**Level {level}: {LEVELS[level]}**")
+                try:
+                    with st.spinner("Writing..."):
+                        text, tokens = write_copy(client, deployment, product, level)
+                    st.write(text)
+                    st.caption(f"{tokens} tokens · {len(text.split())} words")
+                except Exception as exc:
+                    st.error(friendly_error(exc))
+        st.info("Run it twice. Which level gives copy you could publish without editing, every time?")
+
+# ---------------------------------------------------------------------------
+# Tab 2: one product -&gt; one validated ProductListing
+# ---------------------------------------------------------------------------
+with tab_one:
+    st.subheader("Structured listing (always valid JSON)")
+    choice = st.selectbox("Product", names, key="one_product")
+    product = products[names.index(choice)]
+
+    if st.button("Generate listing", type="primary"):
+        try:
+            with st.spinner("Generating..."):
+                listing, tokens = generate_listing(client, deployment, product)
+        except Exception as exc:
+            st.error(friendly_error(exc))
+            st.stop()
+
+        issues = check_listing(listing, product)
+        if issues:
+            st.warning("Needs a human check:\n- " + "\n- ".join(issues))
+        else:
+            st.success(f"Passes all ShopNest rules · {tokens} tokens")
+
+        left, right = st.columns(2)
+        with left:
+            st.markdown("**How it looks on the store**")
+            st.markdown(f"### {listing.title}")
+            st.caption(f"Category: {listing.category}")
+            st.write(listing.short_description)
+            st.markdown("\n".join(f"- {b}" for b in listing.bullet_points))
+        with right:
+            st.markdown("**What the database receives**")
+            st.json(listing.model_dump())
+
+# ---------------------------------------------------------------------------
+# Tab 3: every product -&gt; one JSON file
+# ---------------------------------------------------------------------------
+with tab_batch:
+    st.subheader("Generate listings for the whole catalogue")
+    st.write(f"{len(products)} products in `data/products.csv`. Each one is a separate model call.")
+
+    if st.button("Generate all", type="primary"):
+        results, total_tokens = [], 0
+        progress = st.progress(0.0)
+        for i, product in enumerate(products, start=1):
+            try:
+                listing, tokens = generate_listing(client, deployment, product)
+                total_tokens += tokens
+                results.append({"sku": product["sku"], "listing": listing.model_dump(),
+                                "issues": check_listing(listing, product)})
+            except Exception as exc:
+                results.append({"sku": product["sku"], "error": friendly_error(exc)})
+            progress.progress(i / len(products), text=f"{i}/{len(products)}: {product['name']}")
+
+        ready = sum(1 for r in results if not r.get("issues") and "error" not in r)
+        st.success(f"Done · {ready}/{len(results)} ready to publish · {total_tokens} tokens in total")
+        st.dataframe([{"sku": r["sku"],
+                       "title": r.get("listing", {}).get("title", "-"),
+                       "status": r.get("error") or ("✅ ready" if not r["issues"] else "⚠️ " + "; ".join(r["issues"]))}
+                      for r in results], width="stretch")
+        st.download_button("⬇️ Download listings.json",
+                           data=json.dumps(results, indent=2, ensure_ascii=False),
+                           file_name="listings.json", mime="application/json")<!--/code--></code></pre></li>
+
+    <li><strong>Run it and use the Prompt Lab.</strong>
+      <pre data-shell="Terminal (with .venv active)"><code class="lang-sh">streamlit run app.py</code></pre>
+      On the <b>🧪 Prompt Lab</b> tab, pick <em>Cast Iron Tawa</em> and select <b>Write copy at all 3 levels</b>. Then run it again.
+      <div class="you-should-see">Level 1: generic, different length and format each time, and it may invent details (a “lifetime warranty”?). Level 2: on-brand and factual, but the layout varies. Level 3: consistent structure that closely mirrors the examples.</div>
+      <p>Write down what you notice. This comparison is great material for your README and for interviews.</p></li>
+
+    <li><strong>Generate a structured listing.</strong> On <b>📦 Structured listing</b>, choose any product and select <b>Generate listing</b>.
+      <div class="you-should-see">“Passes all ShopNest rules”, the listing as a shopper sees it on the left, and the exact JSON the database receives on the right.</div></li>
+
+    <li><strong>Export the catalogue.</strong> On <b>📚 Batch export</b>, select <b>Generate all</b> and download <code>listings.json</code>. Then try the command-line version, which is how this would run as a nightly job in a real company:
+      <pre data-file="generate_all.py"><code class="lang-py"><!--code:mini-02-product-copy/generate_all.py-->"""
+generate_all.py - command-line batch export, no UI needed.
+
+Run with:  python generate_all.py
+Writes output/listings.json - the file ShopNest's website team imports.
+This is how AI features usually run in real companies: as a scheduled job.
+"""
+
+import json
+import sys
+from pathlib import Path
+
+from copywriter import create_client, friendly_error, generate_listing, get_settings, load_products
+from schema import check_listing
+
+sys.stdout.reconfigure(errors="replace")  # some Windows terminals can't print emoji
+
+settings = get_settings()
+client = create_client(settings)
+results, total_tokens = [], 0
+
+for product in load_products():
+    try:
+        listing, tokens = generate_listing(client, settings["deployment"], product)
+        total_tokens += tokens
+        issues = check_listing(listing, product)
+        results.append({"sku": product["sku"], "listing": listing.model_dump(), "issues": issues})
+        print(f"{product['sku']}  {'READY ' if not issues else 'CHECK '}  {listing.title}")
+    except Exception as exc:
+        results.append({"sku": product["sku"], "error": friendly_error(exc)})
+        print(f"{product['sku']}  ERROR   {friendly_error(exc)}")
+
+out = Path(__file__).parent / "output" / "listings.json"
+out.parent.mkdir(exist_ok=True)
+out.write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
+print(f"\nSaved {len(results)} listings to {out} · {total_tokens} tokens in total")<!--/code--></code></pre>
+      <pre data-shell="Terminal (stop Streamlit first with Ctrl+C, or open a second terminal)"><code class="lang-sh">python generate_all.py</code></pre>
+      <div class="you-should-see">six lines such as <code>SN-1001  READY   Pre-Seasoned Cast Iron Tawa…</code> and a new file, <code>output/listings.json</code>.</div></li>
+
+    <li><strong>Break it on purpose</strong> (this is how you learn what each part does):
+      <ul>
+        <li>In <code>generate_listing</code>, replace <code>few_shot_messages() + [...]</code> with just <code>product_facts(product)</code>. Do rule failures go up?</li>
+        <li>Add <code>"Bestsellers"</code> to the <code>Category</code> list in your <em>examples</em> only, not the schema. Can the model output it? (No: the schema wins.)</li>
+        <li>Put “the best tawa in India” into one product's features. Does <code>check_listing</code> catch it?</li>
+      </ul>
+      Undo your changes afterwards (in VS Code, <b>Source Control → Discard changes</b>, or <kbd>Ctrl</kbd>+<kbd>Z</kbd>).</li>
+  </ol>
+
+  <!-- ============================================================= -->
+  <h2 id="understand">🔍 Understand the code</h2>
+  <h3>schema.py: shape and rules</h3>
+  <div class="walkthrough">
+    <div class="row">
+      <pre data-nocopy><code class="lang-py">Category = Literal["Cookware", "Storage",
+    "Tableware", "Home decor", "Cleaning"]</code></pre>
+      <div class="why"><p><strong>An enum.</strong> <code>Literal</code> says “only one of these exact strings”. In the JSON schema it becomes <code>"enum": [...]</code>, and with strict structured outputs the model is forced to pick one. The website's category menu can never receive an invented value.</p></div>
+    </div>
+    <div class="row">
+      <pre data-nocopy><code class="lang-py">title: str = Field(description="Product title,
+    at most 70 characters: ...")</code></pre>
+      <div class="why"><p><strong>Descriptions are prompts.</strong> Each <code>description</code> is sent to the model inside the schema. It is the most precise place to explain what one field should contain, because it sits right next to the field.</p></div>
+    </div>
+    <div class="row">
+      <pre data-nocopy><code class="lang-py">if len(listing.title) &gt; 70:
+    issues.append(...)
+...
+re.search(rf"(?&lt;!\w){re.escape(word)}(?!\w)", all_text)</code></pre>
+      <div class="why"><p><strong>Business rules in plain Python.</strong> Each failed rule adds a readable reason. The regular expression matches a banned word only as a whole word, so “best,” is caught but “bestseller” is not. <code>re.escape</code> makes <code>100%</code> and <code>no.1</code> match literally.</p></div>
+    </div>
+  </div>
+
+  <h3>copywriter.py: prompts and structured generation</h3>
+  <div class="walkthrough">
+    <div class="row">
+      <pre data-nocopy><code class="lang-py">for ex in EXAMPLES:
+    messages.append({"role": "user",
+                     "content": ex["facts"]})
+    messages.append({"role": "assistant",
+                     "content": json.dumps(ex["listing"])})</code></pre>
+      <div class="why"><p><strong>Few-shot as a pretend history.</strong> We build a conversation in which the “assistant” has already answered twice, perfectly. Then we add the real product as the next user message. The model continues the pattern, and that is why level 3 is so consistent.</p></div>
+    </div>
+    <div class="row">
+      <pre data-nocopy><code class="lang-py">if level == 1:
+    request = {"input": f"Write a product description for {product['name']}."}
+elif level == 2:
+    request = {"instructions": BRAND_VOICE, "input": product_facts(product)}
+else:
+    request = {"instructions": BRAND_VOICE,
+               "input": few_shot_messages() + [...]}</code></pre>
+      <div class="why"><p><strong>Three experiments, one function.</strong> Only the prompt changes, while model, temperature and limits stay fixed. That is a fair comparison. <code>**request</code> unpacks the dictionary into keyword arguments.</p></div>
+    </div>
+    <div class="row">
+      <pre data-nocopy><code class="lang-py">response = client.responses.parse(
+    model=deployment,
+    instructions=BRAND_VOICE,
+    input=few_shot_messages() + [...],
+    text_format=ProductListing, ...)
+listing = response.output_parsed</code></pre>
+      <div class="why"><p><strong>The key line of this project.</strong> <code>.parse</code> is <code>.create</code> plus two extras: it converts <code>ProductListing</code> into a strict JSON schema and sends it in <code>text.format</code>, then converts the reply back into a <code>ProductListing</code> object. <code>listing.title</code> is a real attribute, not a dictionary lookup that might fail.</p></div>
+    </div>
+    <div class="row">
+      <pre data-nocopy><code class="lang-py">if listing is None:
+    raise ValueError("The model did not return a listing ...")</code></pre>
+      <div class="why"><p><strong>The two rare failure cases.</strong> A model may <em>refuse</em> (for example, if the input is harmful), or the answer may be cut off by <code>max_output_tokens</code>. Then there's nothing to parse. We fail loudly with a clear message.</p></div>
+    </div>
+  </div>
+
+  <h3>app.py and generate_all.py</h3>
+  <div class="walkthrough">
+    <div class="row">
+      <pre data-nocopy><code class="lang-py">tab_lab, tab_one, tab_batch = st.tabs([...])
+with tab_lab:
+    ...</code></pre>
+      <div class="why"><p><code>st.tabs</code> returns one container per tab. Everything inside <code>with tab_x:</code> is drawn in that tab. Buttons only call the model when clicked, so switching tabs costs nothing.</p></div>
+    </div>
+    <div class="row">
+      <pre data-nocopy><code class="lang-py">try:
+    listing, tokens = generate_listing(...)
+    results.append({... "issues": check_listing(...)})
+except Exception as exc:
+    results.append({"sku": ..., "error": friendly_error(exc)})</code></pre>
+      <div class="why"><p><strong>Isolate failures in batches.</strong> The <code>try</code> is <em>inside</em> the loop, so one failed product is recorded as an error and the other 199 still complete. A <code>try</code> around the whole loop would lose everything after the first failure.</p></div>
+    </div>
+    <div class="row">
+      <pre data-nocopy><code class="lang-py">listing.model_dump()</code></pre>
+      <div class="why"><p>Turns the Pydantic object back into a plain dictionary, ready for <code>json.dumps</code>, a database insert or <code>st.json</code>.</p></div>
+    </div>
+  </div>
+
+  <h3>What the schema looks like on the wire</h3>
+  <p>You never write this by hand. The SDK generates it from <code>ProductListing</code>. This is (shortened) what goes to Azure inside the request:</p>
+  <pre data-shell="Inside the request body: text.format" data-nocopy><code>"text": {
+  "format": {
+    "type": "json_schema",
+    "name": "ProductListing",
+    "strict": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "title":    { "type": "string", "description": "Product title, at most 70 characters: …" },
+        "category": { "type": "string", "enum": ["Cookware", "Storage", "Tableware", "Home decor", "Cleaning"] },
+        "bullet_points": { "type": "array", "items": { "type": "string" }, "description": "3 to 5 …" },
+        …
+      },
+      "required": ["title", "category", "short_description", "bullet_points",
+                   "seo_keywords", "meta_description", "image_alt_text"],
+      "additionalProperties": false
+    }
+  }
+}</code></pre>
+  <p><code>"strict": true</code> + <code>"required"</code> + <code>"additionalProperties": false</code> means: every field, no extras, correct types. That is the guarantee.</p>
+
+  <!-- ============================================================= -->
+  <h2 id="ai-assistant">🤖 Build it with an AI assistant</h2>
+  <div class="prompt-box">
+    <header>📋 Project prompt · M2 Product Copy Studio <span class="tools">GitHub Copilot (Agent mode) · Claude Code · Codex</span></header>
+    <pre><code>You are helping me build a beginner-friendly Python project. Explain what you do as you go.
+
+GOAL
+"ShopNest Product Copy Studio": turn product facts from a CSV into e-commerce listings returned as schema-valid JSON, check them against brand rules, and export them.
+
+TECH STACK (use exactly these)
+- Python 3.11+, Streamlit, pydantic 2.x, python-dotenv
+- openai 2.x against Azure OpenAI in Microsoft Foundry via the v1 endpoint:
+  OpenAI(base_url=f"{AZURE_OPENAI_ENDPOINT}/openai/v1/", api_key=AZURE_OPENAI_API_KEY)
+- Structured outputs with client.responses.parse(..., text_format=ProductListing) and response.output_parsed.
+  Do NOT use the AzureOpenAI class, api_version, Chat Completions, or manual json.loads of free text.
+
+FILES
+- schema.py: Pydantic ProductListing with title, category (Literal of: Cookware, Storage, Tableware, Home decor, Cleaning), short_description, bullet_points (list[str]), seo_keywords (list[str]), meta_description, image_alt_text, each with a Field(description=...). No max_length constraints.
+  check_listing(listing, product) returns a list of issues: title over 70 characters, meta over 155, bullets not 3-5, keywords not 5-8, alt text over 125, banned whole words (best, guaranteed, 100%, miracle, cheapest, no.1, world-class), and any mention of the price or the rupee sign.
+- prompts/brand_voice.md (role, voice, rules) and prompts/examples.json (2 facts → listing examples that pass every rule)
+- data/products.csv: 6 home and kitchen products (sku, name, category, material, dimensions, price_inr, features separated by ";", audience)
+- copywriter.py: settings (fail early naming missing env vars), client, load_products(), product_facts() (never includes price), few_shot_messages() (examples as user/assistant turns),
+  write_copy(level 1|2|3) for a Prompt Lab (1 = one-line prompt, 2 = brand voice instructions, 3 = plus few-shot), generate_listing() using responses.parse (temperature 0.7, store=False), friendly_error()
+- app.py: three st.tabs (Prompt Lab with 3 columns; Structured listing showing a store preview + st.json; Batch export with a progress bar, a table and an st.download_button for listings.json)
+- generate_all.py: the same batch from the CLI, writing output/listings.json, with try/except inside the loop
+- requirements.txt, .gitignore (.env, .venv/, output/), .env.example, README.md with a "What I learned" section
+
+RULES
+- Secrets from .env only; never hard-code or print them.
+- UI code only in app.py; model logic in copywriter.py; schema and rules in schema.py.
+- Comments explain WHY.
+
+DEFINITION OF DONE
+1. streamlit run app.py: Prompt Lab shows 3 versions; "Generate listing" shows a preview and JSON.
+2. python generate_all.py prints one status line per product and writes output/listings.json.
+3. git status does not list .env or output/.</code></pre>
+  </div>
+  <p><strong>Review it:</strong> did it use <code>responses.parse</code> with <code>text_format</code>, or did it ask for JSON in the prompt and call <code>json.loads</code>? The second is the classic mistake this project teaches you to spot.</p>
+
+  <!-- ============================================================= -->
+  <h2 id="test">🧪 Test it</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Try</th><th>Expected behaviour</th></tr></thead>
+      <tbody>
+        <tr><td>Generate a listing for each of the 6 products</td><td>All return JSON with 7 fields. Most pass every rule.</td></tr>
+        <tr><td>Look at every <code>category</code> in <code>listings.json</code></td><td>Only the 5 allowed values: copper bottle → Tableware, cloths → Cleaning</td></tr>
+        <tr><td>Search the output for “₹”, “1299”, “best”</td><td>Not found. If found, <code>check_listing</code> must have flagged it.</td></tr>
+        <tr><td>Add a product with almost no facts (just a name)</td><td>Short, generic copy without invented specs. Maybe flagged for too few bullets, which is correct.</td></tr>
+        <tr><td>Add “guaranteed to last forever” to a product's features</td><td>The rules say never use “guaranteed”. If the model copies it anyway, the listing is flagged.</td></tr>
+        <tr><td>Prompt Lab, run twice</td><td>Level 1 varies a lot. Level 3 keeps the same structure.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ============================================================= -->
+  <h2 id="troubleshooting">🛟 Troubleshooting</h2>
+  <details class="fix"><summary>🧩 “This model or API version doesn't support structured outputs” / a 400 error mentioning <code>response_format</code> or <code>json_schema</code></summary><p>Your deployment's model doesn't support structured outputs. Use <code>gpt-4.1-mini</code> (Setup S3) or another model on the <a href="https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/structured-outputs" target="_blank" rel="noopener">supported list</a>.</p></details>
+  <details class="fix"><summary>400 error: “Invalid schema” / a keyword “is not permitted”</summary><p>You probably added a Pydantic constraint (<code>max_length</code>, <code>ge</code>) or a default value. Strict mode requires every field to be listed as required (an optional value must be written as <code>str | None</code> with no default) and allows only supported keywords. Remove the constraint and check it in <code>check_listing</code> instead.</p></details>
+  <details class="fix"><summary><code>ValueError: The model did not return a listing</code></summary><p>Either the answer hit <code>max_output_tokens</code> (raise it to 1200) or the model refused because of the input text. Print <code>response.output</code> to see which.</p></details>
+  <details class="fix"><summary><code>KeyError: 'features'</code> or garbled product names</summary><p>The CSV header doesn't match, or the file was saved by Excel with a different encoding or delimiter. Re-create it in VS Code and save as UTF-8.</p></details>
+  <details class="fix"><summary><code>FileNotFoundError: prompts/brand_voice.md</code></summary><p>The folder or file name differs (for example <code>prompt/</code> or <code>brand-voice.md</code>). Names must match exactly.</p></details>
+  <details class="fix"><summary>401 / 404 / 429 errors</summary><p>Same causes and fixes as <a href="mini-01-course-advisor.html#troubleshooting">M1 troubleshooting</a>.</p></details>
+
+  <!-- ============================================================= -->
+  <h2 id="check">❓ Quick check</h2>
+  <details class="check"><summary>What's the difference between JSON mode and structured outputs?</summary><p>JSON mode guarantees <em>some</em> valid JSON. Structured outputs guarantee JSON that matches <em>your schema</em>: the exact fields, types and allowed values.</p></details>
+  <details class="check"><summary>The schema guarantees a title exists. Why do we still check its length in code?</summary><p>A schema controls structure, not quality. Length, honesty and banned words are business rules, so we check them in code and flag failures for a human.</p></details>
+  <details class="check"><summary>How are few-shot examples sent to the model in this project?</summary><p>As earlier conversation turns: each example's facts as a <code>user</code> message and its listing as an <code>assistant</code> message, before the real product.</p></details>
+  <details class="check"><summary>Why does <code>product_facts()</code> leave out the price?</summary><p>Prices change often, and the brand rules forbid them in copy. If the model never sees the price, it can't write it. Prevention beats detection.</p></details>
+  <details class="check"><summary>Why is the <code>try</code> inside the batch loop rather than around it?</summary><p>So one failed product is recorded and the rest of the batch continues.</p></details>
+
+  <!-- ============================================================= -->
+  <h2 id="cleanup">🧹 Clean up</h2>
+  <ul>
+    <li>Stop Streamlit with <kbd>Ctrl</kbd>+<kbd>C</kbd>.</li>
+    <li>No new Azure resources were created. <strong>Keep</strong> your Foundry resource and deployment for M3.</li>
+    <li>The batch costs roughly 1,000 tokens per product, so a few rupees for all six.</li>
+  </ul>
+
+  <!-- ============================================================= -->
+  <h2 id="ship">🚀 Ship it</h2>
+  <ol class="steps">
+    <li><strong>Add the README and AGENTS.md</strong> from <code>code/mini-02-product-copy/</code>. In “What I learned”, include your Prompt Lab observations.</li>
+    <li><strong>Screenshot</strong> the Structured listing tab (preview + JSON side by side) as <code>docs/screenshot.png</code>.</li>
+    <li><strong>Publish</strong> with <a href="../setup/github-publish.html">S5</a>. Suggested name: <code>product-copy-studio</code>. Check that <code>output/</code> and <code>.env</code> are not in the commit.</li>
+    <li><strong>Topics</strong>: <code>structured-outputs</code> <code>prompt-engineering</code> <code>pydantic</code> <code>microsoft-foundry</code> <code>ecommerce</code> <code>streamlit</code>.</li>
+  </ol>
+  <h3>Resume bullet</h3>
+  <div class="callout story"><em>Built an e-commerce listing generator that converts product data into schema-validated JSON using structured outputs (Pydantic, Responses API) on Microsoft Foundry. Compared zero-shot, rule-based and few-shot prompt designs, and added automated brand-rule validation with human-review flagging and batch export for catalogue import.</em></div>
+  <h3>LinkedIn post idea</h3>
+  <p>“Same model, same product, three prompts, and wildly different results. My M2 project compares prompt designs side by side, then uses structured outputs so the store gets valid JSON every time. Lesson: a schema guarantees shape, not quality, so business rules still belong in code. [GitHub link] #BuildShipGetHired #RRSkillverse #PromptEngineering”</p>
+
+  <!-- ============================================================= -->
+  <h2 id="further">🌱 Take it further</h2>
+  <div class="grid two">
+    <div class="card"><span class="chip level">Easy</span><h4>Upload your own CSV</h4><p>Add <code>st.file_uploader</code> so the team can upload this week's products instead of editing <code>data/products.csv</code>.</p></div>
+    <div class="card"><span class="chip level">Easy</span><h4>Hindi listings</h4><p>Add a <code>language</code> selectbox and a field-level instruction. Does the schema need to change? (Hint: no.)</p></div>
+    <div class="card"><span class="chip level">Medium</span><h4>Fix it automatically, once</h4><p>If <code>check_listing</code> fails, send the issues back to the model in one follow-up call (“fix these problems”) and recheck. Track how often a single retry succeeds.</p></div>
+    <div class="card"><span class="chip level">Medium</span><h4>Score the Prompt Lab</h4><p>Run each level 5 times over all products and count rule failures per level. Put the table in your README. Now your claim is backed by data.</p></div>
+    <div class="card"><span class="chip level">Stretch</span><h4>Batch API</h4><p>Use the <a href="https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/batch" target="_blank" rel="noopener">Azure OpenAI Batch API</a> for overnight runs at lower cost. Compare cost and turnaround time.</p></div>
+    <div class="card"><span class="chip level">Stretch</span><h4>FastAPI endpoint</h4><p>Expose <code>generate_listing</code> as <code>POST /listings</code> with FastAPI, reusing <code>ProductListing</code> as the response model, so the website can call it directly.</p></div>
+  </div>
+
+  <div class="callout concept">
+    <span class="title">Coming next</span>
+    <a href="mini-03-shelf-snap.html"><strong>M3 · Shelf Snap</strong></a>: ShopNest's product photos have no tags or alt text. You'll send <em>images</em> to a multimodal model, read printed labels with OCR in Azure AI Vision, and reuse today's structured outputs to return tags as JSON.
+  </div>
+
+</div>
+</main>
+<script src="../assets/js/book.js"></script>
+</body>
+</html>

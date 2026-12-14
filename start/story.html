@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The RR Project Studio story · Build, Ship, Get Hired</title>
+  <link rel="stylesheet" href="../assets/css/book.css">
+</head>
+<body data-root="../" data-page="story">
+<main>
+<div class="content">
+
+  <p class="eyebrow">Start here · 02</p>
+  <h1>The RR Project Studio story</h1>
+  <p class="lead">You are not building toy demos. You have just joined a small AI studio that solves real problems for real kinds of businesses. Each project in this handbook is one client request.</p>
+
+  <h2>Your first day</h2>
+  <div class="card persona">
+    <div class="avatar">👨‍🏫</div>
+    <div>
+      <p><strong>Raushan</strong>, founder of <strong>RR Project Studio</strong>:</p>
+      <p>"Welcome aboard. We build AI features for three kinds of clients: education, e-commerce and careers. These are the industries where I have seen generative AI save people real time. You will start with small, safe builds and work up to systems that run in production. I will always tell you <em>why</em> we design something the way we do. Your job is to build it, understand it, and be able to explain it to the client. And to an interviewer."</p>
+    </div>
+  </div>
+
+  <h2>The clients</h2>
+  <div class="grid">
+    <div class="card">
+      <span class="chip edu">Education</span>
+      <h3>BrightPath Institute</h3>
+      <p>A mid-sized training institute in Noida with 40 courses, 3,000 students a year, and a five-person admissions team that answers the same questions all day.</p>
+      <p><strong>Pain:</strong> slow answers to enquiries, piles of admission documents, and a chatbot that once said something it shouldn't have.</p>
+      <p class="muted">Projects: M1, N1, N3, P2</p>
+    </div>
+    <div class="card">
+      <span class="chip shop">E-commerce</span>
+      <h3>ShopNest</h3>
+      <p>A growing online store for home and kitchen products, with 2,500 products and thousands of reviews and support tickets a month.</p>
+      <p><strong>Pain:</strong> product listings written by hand, untagged images, unread reviews, and a support inbox that never empties.</p>
+      <p class="muted">Projects: M2, M3, M5, N2, P1</p>
+    </div>
+    <div class="card">
+      <span class="chip career">Careers</span>
+      <h3>RR Skillverse Careers</h3>
+      <p>The careers track of <a href="https://rrskillverse.in" target="_blank" rel="noopener">RR Skillverse</a>, helping students land their first job and professionals switch into cloud and AI roles.</p>
+      <p><strong>Pain:</strong> mentors can't review every resume or run mock interviews for everyone, and learners don't know which skills to build next.</p>
+      <p class="muted">Projects: M4, M6, N4</p>
+    </div>
+  </div>
+  <p class="muted">BrightPath Institute and ShopNest are fictional companies, and all their data in this handbook is made up. Their problems are real: these are the requests AI engineers get every week. The careers projects are learning exercises inspired by RR Skillverse, not features of the live platform.</p>
+
+  <h2>Why work this way?</h2>
+  <ul>
+    <li><strong>Interviews ask about problems, not tools.</strong> "I built an assistant that cut repeat admission queries" is a better answer than "I called an API".</li>
+    <li><strong>Each industry teaches different constraints.</strong> Education cares about safety and accuracy for young users. E-commerce cares about scale and cost. Careers cares about personal data.</li>
+    <li><strong>Projects build on each other.</strong> The chat app in M1 grows into the RAG assistant in N1, and the safety work in N3 is reused in P1. By the end you have a portfolio that tells one connected story.</li>
+  </ul>
+
+  <h2>How the projects connect</h2>
+  <figure class="arch" data-arch data-intro="Press <b>Play</b> to see how the projects build on one another.">
+    <svg viewBox="0 0 900 330" role="img" aria-label="Map of how the twelve projects build on each other">
+      <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
+      <text class="zone-label" x="20" y="22">Mini</text>
+      <text class="zone-label" x="370" y="22">Minor</text>
+      <text class="zone-label" x="700" y="22">Major</text>
+
+      <g class="node" id="m1"><rect x="20" y="35" width="190" height="38" rx="9"/><text x="115" y="59" text-anchor="middle">M1 Course Advisor</text></g>
+      <g class="node" id="m2"><rect x="20" y="83" width="190" height="38" rx="9"/><text x="115" y="107" text-anchor="middle">M2 Product Copy</text></g>
+      <g class="node" id="m3"><rect x="20" y="131" width="190" height="38" rx="9"/><text x="115" y="155" text-anchor="middle">M3 Shelf Snap</text></g>
+      <g class="node" id="m4"><rect x="20" y="179" width="190" height="38" rx="9"/><text x="115" y="203" text-anchor="middle">M4 Voice Coach</text></g>
+      <g class="node" id="m5"><rect x="20" y="227" width="190" height="38" rx="9"/><text x="115" y="251" text-anchor="middle">M5 Review Radar</text></g>
+      <g class="node" id="m6"><rect x="20" y="275" width="190" height="38" rx="9"/><text x="115" y="299" text-anchor="middle">M6 Resume Parser</text></g>
+
+      <g class="node" id="n1"><rect x="340" y="50" width="200" height="40" rx="9"/><text x="440" y="75" text-anchor="middle">N1 Ask BrightPath</text></g>
+      <g class="node" id="n2"><rect x="340" y="120" width="200" height="40" rx="9"/><text x="440" y="145" text-anchor="middle">N2 Order Helper</text></g>
+      <g class="node" id="n3"><rect x="340" y="190" width="200" height="40" rx="9"/><text x="440" y="215" text-anchor="middle">N3 Safe Campus</text></g>
+      <g class="node" id="n4"><rect x="340" y="260" width="200" height="40" rx="9"/><text x="440" y="285" text-anchor="middle">N4 Career Coach</text></g>
+
+      <g class="node" id="p1"><rect x="670" y="90" width="210" height="50" rx="10"/><text x="775" y="120" text-anchor="middle">P1 Support Desk</text></g>
+      <g class="node" id="p2"><rect x="670" y="210" width="210" height="50" rx="10"/><text x="775" y="240" text-anchor="middle">P2 Admissions Desk</text></g>
+
+      <path class="link" id="l-m1n1" d="M210,54 L340,70"/>
+      <path class="link" id="l-m1n3" d="M210,58 C280,90 280,190 340,205"/>
+      <path class="link" id="l-m2n2" d="M210,102 L340,138"/>
+      <path class="link" id="l-m5p1" d="M210,246 C450,330 560,160 670,125"/>
+      <path class="link" id="l-m4n4" d="M210,198 L340,275"/>
+      <path class="link" id="l-m6n4" d="M210,294 L340,285"/>
+      <path class="link" id="l-m3p2" d="M210,150 C300,170 560,250 670,240"/>
+      <path class="link" id="l-m6p2" d="M210,298 C450,320 600,260 670,245"/>
+      <path class="link" id="l-n1p1" d="M540,70 L670,108"/>
+      <path class="link" id="l-n2p1" d="M540,140 L670,118"/>
+      <path class="link" id="l-n3p1" d="M540,210 L670,130"/>
+      <path class="link" id="l-n1p2" d="M540,74 C600,120 620,200 670,225"/>
+    </svg>
+    <script type="application/json" class="arch-steps">
+      [
+        {"on":["m1","l-m1n1","n1"],"text":"Your <b>M1</b> chat app becomes <b>N1</b>: you add retrieval so it answers from BrightPath's own documents."},
+        {"on":["m1","l-m1n3","n3"],"text":"The same chat app gets guardrails in <b>N3</b>: content safety, prompt shields and evaluations."},
+        {"on":["m2","l-m2n2","n2"],"text":"Structured JSON output from <b>M2</b> is what makes tool calls reliable in the <b>N2</b> agent."},
+        {"on":["m4","m6","l-m4n4","l-m6n4","n4"],"text":"The voice coach (<b>M4</b>) and resume parser (<b>M6</b>) become tools for the <b>N4</b> career coach agent."},
+        {"on":["n1","n2","n3","m5","l-n1p1","l-n2p1","l-n3p1","l-m5p1","p1"],"text":"<b>P1</b> combines RAG, tools, safety and sentiment into a multi-agent support desk for ShopNest."},
+        {"on":["m3","m6","n1","l-m3p2","l-m6p2","l-n1p2","p2"],"text":"<b>P2</b> combines vision, document extraction and RAG into BrightPath's admissions platform."}
+      ]
+    </script>
+    <figcaption>Nothing you build is thrown away. Each project becomes a part of a bigger one.</figcaption>
+  </figure>
+
+  <div class="callout tip">
+    <span class="title">Make it yours</span>
+    Every project ends with <em>Take it further</em> ideas. Pick at least one per project. Recruiters see many copies of the same tutorial project; a version with your own feature stands out.
+  </div>
+
+</div>
+</main>
+<script src="../assets/js/book.js"></script>
+</body>
+</html>

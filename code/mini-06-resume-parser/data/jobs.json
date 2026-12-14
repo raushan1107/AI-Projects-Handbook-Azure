@@ -1,0 +1,14 @@
+{
+  "Junior Data Analyst": {
+    "required": ["Excel", "SQL", "Power BI", "Statistics"],
+    "nice_to_have": ["Python", "Communication", "Tableau"]
+  },
+  "Cloud Support Associate": {
+    "required": ["Azure", "Linux", "Networking", "Troubleshooting"],
+    "nice_to_have": ["PowerShell", "Azure CLI", "AZ-104", "Customer service"]
+  },
+  "Frontend Developer (Fresher)": {
+    "required": ["HTML", "CSS", "JavaScript", "React", "Git"],
+    "nice_to_have": ["TypeScript", "Accessibility", "REST APIs", "Testing"]
+  }
+}

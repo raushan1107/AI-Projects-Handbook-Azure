@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>M4 · Interview Voice Coach · Build, Ship, Get Hired</title>
+  <meta name="description" content="Build a spoken interview coach with Azure AI Speech (text to speech, speech to text) and structured feedback from a Microsoft Foundry model.">
+  <link rel="stylesheet" href="../assets/css/book.css">
+</head>
+<body data-root="../" data-page="mini-04">
+<main>
+<div class="content">
+
+  <p class="eyebrow">Mini project · M4</p>
+  <h1>Interview Voice Coach</h1>
+  <p class="lead">An app that <em>talks</em> and <em>listens</em>. It reads an interview question aloud, records the spoken answer, turns it into text, measures the delivery, and gives honest, structured coaching. It's a tool you can use for your own job search.</p>
+
+  <div class="meta-strip">
+    <div><b>Time</b><span>2 hours</span></div>
+    <div><b>Level</b><span>Beginner+</span></div>
+    <div><b>Azure cost</b><span>Under ₹20</span></div>
+    <div><b>Industry</b><span>Careers</span></div>
+    <div><b>Skills</b><span>Text to speech · speech to text · events · structured feedback</span></div>
+  </div>
+
+  <div class="callout tip">
+    <span class="title">Builds on M1–M3</span>
+    Same Foundry resource and key. Azure AI Speech is part of it, just like Vision was in <a href="mini-03-shelf-snap.html">M3</a>. Feedback uses the structured outputs pattern from <a href="mini-02-product-copy.html">M2</a>. You'll need a <strong>microphone</strong> (a laptop mic or earphones is fine), though there's a typing fallback.
+  </div>
+
+  <!-- ============================================================= -->
+  <h2 id="brief">🏢 The brief</h2>
+  <div class="callout story">
+    <span class="title">From: the mentor team, RR Skillverse Careers</span>
+    "Our learners know the answers in their heads, but freeze when they have to <em>say</em> them. Mock interviews help most, but we have five mentors and two thousand learners. We'd love a practice room that's open at 2 a.m.: it asks a real question out loud, listens to the answer, and gives the kind of feedback a mentor would. Is it structured? Did you give a result? Are you rushing? And it must <strong>never</strong> comment on anyone's accent."
+  </div>
+  <p><strong>Raushan's note:</strong> "Notice the split. <em>Pace</em> and <em>filler words</em> are measurable, so we compute them in plain Python, exactly and for free. <em>Was the answer convincing?</em> needs judgement, so that's the model's job. Knowing which parts need AI and which don't is what separates engineers from prompt-pasters."</p>
+
+  <!-- ============================================================= -->
+  <h2 id="outcome">🎯 What you will build</h2>
+  <div class="grid two">
+    <div class="card">
+      <h4>Features</h4>
+      <ul>
+        <li>A question bank for three target roles</li>
+        <li>The coach <strong>speaks the question</strong> in an Indian English neural voice</li>
+        <li>You <strong>record your answer</strong> in the browser</li>
+        <li><strong>Continuous speech to text</strong> that keeps listening through your pauses</li>
+        <li><strong>Delivery stats</strong>: words per minute, length, filler words</li>
+        <li><strong>Structured feedback</strong>: score, STAR check, strengths, improvements, a stronger version of <em>your</em> answer, and a follow-up question</li>
+        <li>A typing mode for anyone without a microphone</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>In an interview, you can say…</h4>
+      <p>"I built a voice-based interview coach with Azure AI Speech and a Foundry model. It uses neural text to speech for questions, continuous event-driven speech recognition for answers, and computes delivery metrics such as pace and filler words deterministically in code. The model only handles the judgement: STAR structure, strengths and a rewritten answer that uses only the candidate's facts. I cached synthesised audio to avoid paying twice for the same question."</p>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
+  <h2 id="learn">📖 Learn the concepts first</h2>
+  <div class="learn-links">
+    <a class="book" href="https://raushan1107.github.io/From-AI-to-Agents-Handbook/chapters/10-language-speech.html" target="_blank" rel="noopener"><b>From AI to Agents · Ch 10</b>Language and Speech AI</a>
+    <a class="ms" href="https://learn.microsoft.com/en-us/azure/ai-services/speech-service/overview" target="_blank" rel="noopener"><b>Microsoft Learn</b>What is the Speech service?</a>
+    <a class="ms" href="https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-recognize-speech?pivots=programming-language-python" target="_blank" rel="noopener"><b>Microsoft Learn</b>Recognize speech (once vs continuous)</a>
+    <a class="ms" href="https://learn.microsoft.com/en-us/azure/ai-services/speech-service/get-started-text-to-speech?pivots=programming-language-python" target="_blank" rel="noopener"><b>Microsoft Learn</b>Text to speech quickstart (Python)</a>
+    <a class="ms" href="https://learn.microsoft.com/en-us/azure/ai-services/speech-service/language-support" target="_blank" rel="noopener"><b>Microsoft Learn</b>Languages and voices (en-IN, hi-IN…)</a>
+    <a class="yt" href="https://www.youtube.com/@engineeringprojectswithraushan" target="_blank" rel="noopener"><b>Build-along video</b>Engineering Projects with Raushan: M4 build-along</a>
+  </div>
+
+  <h3>The five ideas this project is built on</h3>
+  <div class="grid">
+    <div class="card"><h4>1 · Neural text to speech</h4><p>The service turns text into natural-sounding audio using a chosen <strong>voice</strong> (for example <code>en-IN-NeerjaNeural</code>). You pay per character, so caching repeated text saves money.</p></div>
+    <div class="card"><h4>2 · Once vs continuous</h4><p><code>recognize_once</code> stops at the first pause, which is fine for “Hey app, open settings”. <strong>Continuous recognition</strong> keeps going until the audio ends. That's essential for a two-minute answer.</p></div>
+    <div class="card"><h4>3 · Events</h4><p>Continuous recognition doesn't return one result. It <em>fires events</em> as it goes (“recognised a sentence”, “stopped”, “cancelled”). Your code subscribes to them and waits until the session ends.</p></div>
+    <div class="card"><h4>4 · Audio format and locale</h4><p>Speech-to-text expects specific audio: 16 kHz, 16-bit, mono WAV. The <strong>locale</strong> (<code>en-IN</code>) tunes recognition to Indian English pronunciation and vocabulary.</p></div>
+    <div class="card"><h4>5 · Measure, then judge</h4><p>Some feedback is maths (words ÷ minutes). Some is judgement (“is this a strong answer?”). Compute the maths in code, then give the numbers to the model so its judgement is grounded.</p></div>
+  </div>
+
+  <!-- ============================================================= -->
+  <h2 id="stack">🧰 Tech stack and prerequisites</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Tool</th><th>Role in this project</th><th>Why this one</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Azure AI Speech</strong> (in your Foundry resource)</td><td>Speaks questions, transcribes answers</td><td>Dedicated speech service with Indian English voices and recognition, plus continuous recognition</td></tr>
+        <tr><td><strong><code>azure-cognitiveservices-speech</code></strong></td><td>Speech SDK for Python</td><td>The official SDK. It handles audio streaming and events for you.</td></tr>
+        <tr><td><strong>gpt-4.1-mini</strong> + structured outputs</td><td>Judges the answer and returns <code>AnswerFeedback</code></td><td>The same pattern as M2/M3. Feedback is always in the same shape, so the UI can rely on it.</td></tr>
+        <tr><td><strong><code>st.audio_input</code></strong></td><td>Records your voice in the browser</td><td>Records on the <em>user's</em> device and gives you a 16 kHz WAV, the exact format Speech expects</td></tr>
+        <tr><td><strong><code>wave</code></strong> (built-in)</td><td>Checks the audio format and length</td><td>No extra library needed to read a WAV header</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Before you start</h3>
+  <ul class="checklist" id="prereq">
+    <li>You completed <a href="mini-02-product-copy.html">M2</a> (structured outputs). M3 is helpful but not required.</li>
+    <li>You know your Foundry resource's <strong>region</strong>. It's shown as <em>Location/Region</em> on the <b>Keys and Endpoint</b> page, for example <code>eastus2</code> (<a href="../setup/foundry.html#values">S3, Step 4</a>).</li>
+    <li>A working microphone. Test it once in your system sound settings.</li>
+    <li>Use Chrome or Edge for the smoothest microphone experience.</li>
+  </ul>
+
+  <!-- ============================================================= -->
+  <h2 id="architecture">🗺️ Architecture</h2>
+  <figure class="arch" data-arch data-intro="Press <b>Play</b> to follow one practice round: question out, answer in, feedback back.">
+    <svg viewBox="0 0 920 410" role="img" aria-label="Architecture: question spoken by Azure AI Speech, answer recorded in browser and transcribed, stats computed in code, feedback from Foundry model">
+      <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
+      <rect class="zone" x="10" y="20" width="170" height="375" rx="14"/><text class="zone-label" x="26" y="42">Browser</text>
+      <rect class="zone" x="200" y="20" width="410" height="375" rx="14"/><text class="zone-label" x="216" y="42">Your Python app</text>
+      <rect class="zone" x="630" y="20" width="280" height="375" rx="14"/><text class="zone-label" x="646" y="42">Foundry resource</text>
+
+      <g class="node" id="d-ear"><rect x="25" y="70" width="140" height="60" rx="10"/><text x="95" y="97" text-anchor="middle">🔊 Hear question</text><text class="sub" x="95" y="115" text-anchor="middle">st.audio (MP3)</text></g>
+      <g class="node" id="d-mic"><rect x="25" y="190" width="140" height="60" rx="10"/><text x="95" y="217" text-anchor="middle">🎙️ Record answer</text><text class="sub" x="95" y="235" text-anchor="middle">st.audio_input</text></g>
+      <g class="node" id="d-view"><rect x="25" y="310" width="140" height="60" rx="10"/><text x="95" y="337" text-anchor="middle">📋 Feedback</text><text class="sub" x="95" y="355" text-anchor="middle">score · STAR · tips</text></g>
+
+      <g class="node local" id="d-q"><rect x="220" y="70" width="150" height="60" rx="10"/><text x="295" y="97" text-anchor="middle">📚 questions.json</text><text class="sub" x="295" y="115" text-anchor="middle">+ speak() (cached)</text></g>
+      <g class="node local" id="d-stt"><rect x="220" y="190" width="150" height="60" rx="10"/><text x="295" y="217" text-anchor="middle">👂 transcribe_wav</text><text class="sub" x="295" y="235" text-anchor="middle">continuous + events</text></g>
+      <g class="node local" id="d-stats"><rect x="420" y="190" width="170" height="60" rx="10"/><text x="505" y="217" text-anchor="middle">📏 speaking_stats</text><text class="sub" x="505" y="235" text-anchor="middle">wpm · fillers (no AI)</text></g>
+      <g class="node local" id="d-coach"><rect x="420" y="310" width="170" height="60" rx="10"/><text x="505" y="337" text-anchor="middle">🧑‍🏫 get_feedback</text><text class="sub" x="505" y="355" text-anchor="middle">responses.parse</text></g>
+
+      <g class="node azure" id="d-tts"><rect x="650" y="70" width="240" height="60" rx="10"/><text x="770" y="97" text-anchor="middle">🗣️ Speech · text to speech</text><text class="sub" x="770" y="115" text-anchor="middle">en-IN-NeerjaNeural</text></g>
+      <g class="node azure" id="d-sr"><rect x="650" y="190" width="240" height="60" rx="10"/><text x="770" y="217" text-anchor="middle">📝 Speech · speech to text</text><text class="sub" x="770" y="235" text-anchor="middle">locale en-IN</text></g>
+      <g class="node azure" id="d-model"><rect x="650" y="310" width="240" height="60" rx="10"/><text x="770" y="337" text-anchor="middle">🤖 gpt-4.1-mini</text><text class="sub" x="770" y="355" text-anchor="middle">AnswerFeedback JSON</text></g>
+
+      <path class="link" id="d-l1" d="M370,92 L650,92"/>
+      <path class="link" id="d-l2" d="M650,110 L370,110"/>
+      <path class="link" id="d-l3" d="M220,100 L165,100"/>
+      <path class="link" id="d-l4" d="M165,220 L220,220"/>
+      <path class="link" id="d-l5" d="M370,200 C440,120 580,120 650,200"/>
+      <path class="link" id="d-l6" d="M650,240 C580,305 440,305 370,245"/>
+      <path class="link" id="d-l7" d="M370,220 L420,220"/>
+      <path class="link" id="d-l8" d="M505,250 L505,310"/>
+      <path class="link" id="d-l9" d="M590,330 L650,330"/>
+      <path class="link" id="d-l10" d="M650,350 L590,350"/>
+      <path class="link" id="d-l11" d="M420,340 L165,340"/>
+    </svg>
+    <script type="application/json" class="arch-steps">
+      [
+        {"on":["d-q","d-l1","d-tts","d-l2"],"text":"The chosen question goes to <b>Speech text to speech</b> with a neural voice and comes back as MP3 bytes. <code>st.cache_data</code> remembers it, so the same question is never paid for twice."},
+        {"on":["d-q","d-l3","d-ear"],"text":"The browser plays the audio. The student <b>hears</b> the question, just like in a real interview."},
+        {"on":["d-mic","d-l4","d-stt"],"text":"The student records their answer <b>in the browser</b>. <code>st.audio_input</code> sends back a 16 kHz mono WAV, the format Speech expects."},
+        {"on":["d-stt","d-l5","d-sr","d-l6"],"text":"<b>Continuous recognition</b> streams the audio to Speech. Each recognised sentence fires a <code>recognized</code> event, and the end of the file fires <code>session_stopped</code>. The pieces become one transcript."},
+        {"on":["d-stt","d-l7","d-stats"],"text":"<b>speaking_stats</b> computes words per minute and filler words with plain Python: exact, instant, free. No AI needed for maths."},
+        {"on":["d-stats","d-l8","d-coach","d-l9","d-model","d-l10"],"text":"Question + transcript + stats go to the model with the <b>AnswerFeedback</b> schema. It returns a score, STAR check, strengths, improvements, a stronger answer and a follow-up question."},
+        {"on":["d-coach","d-l11","d-view"],"text":"The browser shows the transcript, the delivery metrics and the coaching. Nothing is saved: the recording only lived in memory and a deleted temp file."}
+      ]
+    </script>
+    <figcaption>M4 architecture. Two speech services, one judgement model, and plain code for everything measurable.</figcaption>
+  </figure>
+
+  <h3>Why this design? (and what we didn't choose)</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Decision</th><th>We chose</th><th>Alternatives</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Speech engine</td><td><strong>Azure AI Speech</strong></td><td>Audio-capable models (for example a <em>transcribe</em> or <em>realtime</em> model deployment)</td><td>Speech is the dedicated, AI-103-covered service, with Indian English voices and locales, per-word timing and predictable pricing. Audio models are a great <em>Take it further</em> comparison.</td></tr>
+        <tr><td>Recording</td><td><strong>In the browser</strong> (<code>st.audio_input</code>)</td><td>The SDK's <code>use_default_microphone=True</code></td><td>The SDK's microphone mode records the microphone of the machine running <em>Python</em>. On your laptop that happens to be you, but once deployed it would be the server. Browser recording works for every user.</td></tr>
+        <tr><td>Recognition mode</td><td><strong>Continuous</strong></td><td><code>recognize_once</code></td><td>Once-mode stops at the first pause. People pause mid-answer to think, and you'd lose everything after that.</td></tr>
+        <tr><td>Delivery metrics</td><td><strong>Computed in code</strong></td><td>Ask the model “was I too fast?”</td><td>The model can't hear timing from a transcript, so it would guess. Code knows the exact duration and word count, and passes the facts to the model.</td></tr>
+        <tr><td>Locale</td><td><strong><code>en-IN</code></strong></td><td><code>en-US</code></td><td>Matching the speaker's accent and vocabulary improves accuracy for this audience. Switching is one string.</td></tr>
+        <tr><td>Connecting</td><td><strong>Key + region</strong></td><td>Endpoint URL; Entra ID token</td><td>Key + region is the simplest form the Speech SDK accepts and works with your multi-service Foundry resource. Keyless sign-in comes in the minor projects.</td></tr>
+        <tr><td>Cost control</td><td><strong>Cache spoken questions</strong></td><td>Synthesise on every page load</td><td>Streamlit reruns the script on every click. Without the cache, you'd pay for the same audio dozens of times.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ============================================================= -->
+  <h2 id="build">🛠️ Build it step by step</h2>
+  <pre data-file="Project structure" data-nocopy><code>voice-coach/
+├── .env / .env.example / .gitignore / AGENTS.md / README.md / requirements.txt
+├── speech.py            ← speak(), transcribe_wav(), check_wav(), speaking_stats()
+├── coach.py             ← AnswerFeedback schema, get_feedback(), friendly_error()
+├── app.py               ← Streamlit: question → listen → record → feedback
+├── data/questions.json  ← question bank per target role
+└── prompts/coach.md     ← the coach's role and rules</code></pre>
+
+  <ol class="steps">
+    <li><strong>Create the folder <code>voice-coach</code>, open it in VS Code, and create and activate a virtual environment</strong> as in <a href="mini-01-course-advisor.html#build">M1 steps 1–2</a>.</li>
+
+    <li><strong>Install the libraries.</strong> New: <code>azure-cognitiveservices-speech</code>, the Speech SDK (about 30 MB; it contains a native audio engine).
+      <pre data-file="requirements.txt"><code><!--code:mini-04-voice-coach/requirements.txt-->openai&gt;=2.0,&lt;3
+azure-cognitiveservices-speech&gt;=1.40,&lt;2
+pydantic&gt;=2.0,&lt;3
+streamlit&gt;=1.50,&lt;2
+python-dotenv&gt;=1.0,&lt;2<!--/code--></code></pre>
+      <pre data-shell="Terminal (with .venv active)"><code class="lang-sh">pip install -r requirements.txt</code></pre>
+      <p class="muted">On Windows, the Speech SDK needs the Microsoft Visual C++ Redistributable, which most PCs already have. If importing it fails later, see <a href="#troubleshooting">Troubleshooting</a>.</p></li>
+
+    <li><strong>Find your region and create <code>.env</code>.</strong> Azure portal → your Foundry resource → <b>Keys and Endpoint</b>. Copy the <em>Location/Region</em> value. It must be lower case with no spaces: <code>eastus2</code>, not “East US 2”.
+      <pre data-file=".env.example"><code><!--code:mini-04-voice-coach/.env.example--># Copy this file to .env and replace the placeholder values.
+# .env is listed in .gitignore - it never goes to GitHub.
+
+# Same values as M1-M3 (Azure portal -&gt; your Foundry resource -&gt; Keys and Endpoint)
+AZURE_OPENAI_ENDPOINT=https://&lt;your-foundry-resource&gt;.openai.azure.com/
+AZURE_OPENAI_API_KEY=&lt;paste-key-1-here&gt;
+AZURE_OPENAI_DEPLOYMENT=gpt-4.1-mini
+
+# NEW in M4: the REGION of your Foundry resource, lower case, no spaces.
+# Shown as "Location/Region" on the Keys and Endpoint page, e.g. eastus2 or swedencentral
+AZURE_SPEECH_REGION=eastus2<!--/code--></code></pre>
+      Create <code>.gitignore</code> (same as M1) first, then copy <code>.env.example</code> to <code>.env</code> and fill it in.
+      <pre data-file=".gitignore"><code><!--code:mini-04-voice-coach/.gitignore--># Secrets - never commit
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Editors / OS
+.vscode/
+.DS_Store
+Thumbs.db<!--/code--></code></pre></li>
+
+    <li><strong>Add the question bank and coach prompt.</strong> Create <code>data/questions.json</code> and <code>prompts/coach.md</code>. Read the coach's rules. The last one (“never comment on accent”) comes straight from the brief and is a responsible AI requirement, not a nicety.
+      <pre data-file="data/questions.json"><code><!--code:mini-04-voice-coach/data/questions.json-->{
+  "Data Analyst (fresher)": [
+    "Tell me about yourself and why you want to be a data analyst.",
+    "Describe a project where you cleaned messy data. What did you do and what was the result?",
+    "How would you explain a dashboard insight to a manager who doesn't know statistics?",
+    "Tell me about a time you made a mistake in your analysis. How did you handle it?"
+  ],
+  "Cloud / Azure support (fresher)": [
+    "Tell me about yourself and why you are interested in cloud computing.",
+    "A customer says their website on Azure is slow. What questions would you ask first?",
+    "Explain the difference between a resource group and a subscription to a non-technical person.",
+    "Describe a time you solved a technical problem under pressure."
+  ],
+  "Career switcher (any tech role)": [
+    "Walk me through your career so far and why you are switching to tech now.",
+    "What skills from your previous job will help you in this role?",
+    "Tell me about something you built or learned on your own in the last six months.",
+    "Where do you see yourself two years after this switch?"
+  ]
+}<!--/code--></code></pre>
+      <pre data-file="prompts/coach.md"><code><!--code:mini-04-voice-coach/prompts/coach.md-->You are a friendly, honest interview coach at RR Skillverse Careers. You help students and career switchers in India practise for their first tech and cloud jobs.
+
+You receive one interview question, the candidate's spoken answer as a speech-to-text transcript, and measured delivery stats.
+
+## How to coach
+- Judge the CONTENT of the answer for a fresher or entry-level role. Be encouraging but honest: a vague answer should not score above 5.
+- For behavioural questions, check the STAR structure: Situation, Task, Action, Result. For technical questions, mark STAR items true only if they genuinely appear.
+- Quote the candidate's own words in strengths when you can.
+- Improvements must be specific and doable in the next attempt ("add the number of users your project served"), never generic ("be more confident").
+- Mention delivery (pace, filler words) in improvements only if the stats show a problem.
+- The stronger answer must use ONLY facts the candidate actually said. Never invent companies, numbers or achievements. Where a number is missing, write a placeholder such as [number of users].
+
+## Remember
+- The transcript comes from speech recognition, so ignore small transcription errors and missing punctuation.
+- Never comment on accent, voice or anything personal. Coach the answer, not the person.<!--/code--></code></pre></li>
+
+    <li><strong>Write the voice and ears: <code>speech.py</code>.</strong> The <a href="#understand">walkthrough</a> explains the event-driven part slowly. It's the trickiest code in the mini projects so far.
+      <pre data-file="speech.py"><code class="lang-py"><!--code:mini-04-voice-coach/speech.py-->"""
+speech.py - the coach's voice (text to speech) and ears (speech to text),
+using Azure AI Speech from your Foundry resource.
+
+  speak()          text  -&gt; MP3 bytes          (the coach asks the question aloud)
+  transcribe_wav() WAV   -&gt; text               (what the student said)
+  speaking_stats() WAV + text -&gt; pace, fillers (numbers we compute ourselves)
+"""
+
+import io
+import os
+import re
+import tempfile
+import threading
+import wave
+
+import azure.cognitiveservices.speech as speechsdk
+from dotenv import load_dotenv
+
+load_dotenv()
+
+VOICES = {
+    "Neerja (Indian English, female)": "en-IN-NeerjaNeural",
+    "Prabhat (Indian English, male)": "en-IN-PrabhatNeural",
+    "Ava (US English, female)": "en-US-AvaNeural",
+}
+FILLERS = ["um", "uh", "like", "basically", "actually", "you know", "i mean", "kind of", "sort of", "so yeah"]
+
+
+# ---------------------------------------------------------------------------
+# 1. Speech settings: the Speech SDK identifies your resource by key + REGION
+# ---------------------------------------------------------------------------
+def speech_config(language: str = "en-IN") -&gt; speechsdk.SpeechConfig:
+    key = os.getenv("AZURE_OPENAI_API_KEY", "").strip()
+    region = os.getenv("AZURE_SPEECH_REGION", "").strip()
+    if not key or not region:
+        raise RuntimeError("Missing AZURE_OPENAI_API_KEY or AZURE_SPEECH_REGION in .env (see the M4 page, step 3).")
+    config = speechsdk.SpeechConfig(subscription=key, region=region)
+    config.speech_recognition_language = language  # en-IN understands Indian English accents best
+    return config
+
+
+def _raise_if_cancelled(result, what: str) -&gt; None:
+    """The Speech SDK reports failures as a 'Canceled' result, not an exception. Turn it into one."""
+    if result.reason == speechsdk.ResultReason.Canceled:
+        details = result.cancellation_details
+        raise RuntimeError(f"{what} failed: {details.reason.name}. {details.error_details}")
+
+
+# ---------------------------------------------------------------------------
+# 2. Text to speech: the coach reads the question aloud
+# ---------------------------------------------------------------------------
+def speak(text: str, voice: str) -&gt; bytes:
+    config = speech_config()
+    config.speech_synthesis_voice_name = voice
+    config.set_speech_synthesis_output_format(
+        speechsdk.SpeechSynthesisOutputFormat.Audio16Khz32KBitRateMonoMp3)  # small file for the browser
+    # audio_config=None means "give me the bytes" instead of playing on the server's speakers
+    synthesizer = speechsdk.SpeechSynthesizer(speech_config=config, audio_config=None)
+    result = synthesizer.speak_text_async(text).get()
+    _raise_if_cancelled(result, "Text to speech")
+    return result.audio_data
+
+
+# ---------------------------------------------------------------------------
+# 3. Speech to text: transcribe a whole recorded answer
+# ---------------------------------------------------------------------------
+def check_wav(wav_bytes: bytes) -&gt; float:
+    """Confirm the recording is the format the SDK expects; return its length in seconds."""
+    with wave.open(io.BytesIO(wav_bytes)) as w:
+        if w.getsampwidth() != 2 or w.getnchannels() != 1 or w.getframerate() not in (8000, 16000):
+            raise RuntimeError(
+                f"Audio must be 16-bit mono WAV at 16 kHz (got {w.getframerate()} Hz, "
+                f"{w.getnchannels()} channel(s)). Record in the app, or convert your file first.")
+        return w.getnframes() / w.getframerate()
+
+
+def transcribe_wav(wav_bytes: bytes, language: str = "en-IN", timeout: int = 180) -&gt; str:
+    """Continuous recognition: keeps listening across pauses until the file ends.
+
+    recognize_once() would stop at the first pause - fine for a voice command,
+    wrong for a two-minute interview answer.
+    """
+    check_wav(wav_bytes)
+    # The SDK reads audio from a file path, so save the bytes to a temporary file first
+    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
+        tmp.write(wav_bytes)
+        path = tmp.name
+
+    pieces, errors = [], []
+    done = threading.Event()
+    recognizer = speechsdk.SpeechRecognizer(speech_config=speech_config(language),
+                                            audio_config=speechsdk.audio.AudioConfig(filename=path))
+
+    def on_recognized(evt):                       # fires once per sentence-like chunk
+        if evt.result.reason == speechsdk.ResultReason.RecognizedSpeech and evt.result.text:
+            pieces.append(evt.result.text)
+
+    def on_canceled(evt):                         # end of file is reported as a cancel too
+        if evt.cancellation_details.reason == speechsdk.CancellationReason.Error:
+            errors.append(evt.cancellation_details.error_details)
+        done.set()
+
+    recognizer.recognized.connect(on_recognized)
+    recognizer.canceled.connect(on_canceled)
+    recognizer.session_stopped.connect(lambda evt: done.set())
+
+    try:
+        recognizer.start_continuous_recognition()
+        finished = done.wait(timeout=timeout)     # block until the file is fully processed
+        recognizer.stop_continuous_recognition()
+    finally:
+        del recognizer                             # release the file before deleting it (Windows)
+        try:
+            os.remove(path)
+        except OSError:
+            pass                                   # still locked: the OS cleans temp files later
+
+    if errors:
+        raise RuntimeError(f"Speech to text failed: {errors[0]}")
+    if not finished:
+        raise RuntimeError("Speech to text timed out. Try a shorter answer.")
+    return " ".join(pieces).strip()
+
+
+# ---------------------------------------------------------------------------
+# 4. Speaking stats: simple maths, no AI needed
+# ---------------------------------------------------------------------------
+def speaking_stats(transcript: str, seconds: float) -&gt; dict:
+    words = re.findall(r"[A-Za-z']+", transcript)
+    text = " " + " ".join(words).lower() + " "
+    fillers = {f: text.count(f" {f} ") for f in FILLERS if text.count(f" {f} ")}
+    wpm = round(len(words) / (seconds / 60)) if seconds &gt; 0 else 0
+    if wpm == 0:
+        pace = "No speech detected"
+    elif wpm &lt; 110:
+        pace = "A little slow"
+    elif wpm &lt;= 165:
+        pace = "Good pace"
+    else:
+        pace = "Too fast: slow down"
+    return {"words": len(words), "seconds": round(seconds, 1), "wpm": wpm, "pace": pace, "fillers": fillers}<!--/code--></code></pre></li>
+
+    <li><strong>Write the coach: <code>coach.py</code>.</strong> Notice the nested schema: <code>StarCheck</code> inside <code>AnswerFeedback</code>. Structured outputs handle nesting fine.
+      <pre data-file="coach.py"><code class="lang-py"><!--code:mini-04-voice-coach/coach.py-->"""
+coach.py - the interview coach's brain: structured feedback on one answer.
+"""
+
+import json
+import os
+import re
+from pathlib import Path
+
+from dotenv import load_dotenv
+from openai import APIConnectionError, AuthenticationError, BadRequestError, NotFoundError, OpenAI, RateLimitError
+from pydantic import BaseModel, Field
+
+load_dotenv()
+HERE = Path(__file__).parent
+
+
+class StarCheck(BaseModel):
+    """STAR is the standard way to answer behavioural questions."""
+    situation: bool = Field(description="Did the answer set the scene (where, when, context)?")
+    task: bool = Field(description="Did it say what the candidate had to achieve?")
+    action: bool = Field(description="Did it describe what the candidate personally did?")
+    result: bool = Field(description="Did it give an outcome, ideally with a number?")
+
+
+class AnswerFeedback(BaseModel):
+    score: int = Field(description="Overall score from 1 (weak) to 10 (excellent) for a fresher-level interview.")
+    star: StarCheck
+    strengths: list[str] = Field(description="2 to 3 specific things done well, quoting the candidate's words where possible.")
+    improvements: list[str] = Field(description="2 to 3 specific, actionable improvements.")
+    stronger_answer: str = Field(description="The candidate's own answer rewritten to be stronger, under 120 words, using ONLY facts they mentioned.")
+    follow_up_question: str = Field(description="One follow-up question a real interviewer would ask next.")
+
+
+def load_questions() -&gt; dict:
+    return json.loads((HERE / "data" / "questions.json").read_text(encoding="utf-8"))
+
+
+def create_client() -&gt; tuple[OpenAI, str]:
+    endpoint = os.getenv("AZURE_OPENAI_ENDPOINT", "").strip()
+    key = os.getenv("AZURE_OPENAI_API_KEY", "").strip()
+    deployment = os.getenv("AZURE_OPENAI_DEPLOYMENT", "").strip()
+    if not (endpoint and key and deployment):
+        raise RuntimeError("Missing AZURE_OPENAI_ENDPOINT / _API_KEY / _DEPLOYMENT in .env.")
+    return OpenAI(base_url=endpoint.rstrip("/") + "/openai/v1/", api_key=key), deployment
+
+
+COACH_PROMPT = (HERE / "prompts" / "coach.md").read_text(encoding="utf-8")
+
+
+def get_feedback(client: OpenAI, deployment: str, role: str, question: str,
+                 transcript: str, stats: dict) -&gt; tuple[AnswerFeedback, int]:
+    """Send the question, the transcript and the measured speaking stats; get structured feedback."""
+    answer_block = (
+        f"Target role: {role}\n"
+        f"Interview question: {question}\n"
+        f"Candidate's spoken answer (speech-to-text transcript): {transcript}\n"
+        f"Measured delivery: {stats['wpm']} words per minute ({stats['pace']}), "
+        f"{stats['seconds']} seconds, filler words: {stats['fillers'] or 'none'}"
+    )
+    response = client.responses.parse(
+        model=deployment,
+        instructions=COACH_PROMPT,
+        input=answer_block,
+        text_format=AnswerFeedback,
+        temperature=0.3,
+        max_output_tokens=900,
+        store=False,
+    )
+    if response.output_parsed is None:
+        raise ValueError("The model did not return feedback (refusal or answer too long).")
+    return response.output_parsed, response.usage.total_tokens
+
+
+def friendly_error(exc: Exception) -&gt; str:
+    text = str(exc)
+    # Speech SDK errors arrive as text, so look for the 401 status as a whole word only
+    if isinstance(exc, AuthenticationError) or "AuthenticationFailure" in text or re.search(r"\b401\b", text):
+        return "🔑 Key rejected (401). Check AZURE_OPENAI_API_KEY, and for Speech also AZURE_SPEECH_REGION."
+    if isinstance(exc, NotFoundError):
+        return "🔍 Model not found (404). Check AZURE_OPENAI_DEPLOYMENT and AZURE_OPENAI_ENDPOINT."
+    if isinstance(exc, RateLimitError):
+        return "⏳ Too many requests (429). Wait 30 seconds and try again."
+    if isinstance(exc, APIConnectionError):
+        return "🌐 Could not reach Azure OpenAI. Check your connection and AZURE_OPENAI_ENDPOINT."
+    if isinstance(exc, BadRequestError):
+        return f"⚠️ The model rejected the request (400): {exc.message}"
+    if "ConnectionFailure" in text or "Connection failed" in text:
+        return "🌐 Could not reach Azure AI Speech. Check AZURE_SPEECH_REGION (for example eastus2) and your connection."
+    return f"⚠️ {exc}"<!--/code--></code></pre></li>
+
+    <li><strong>Build the UI: <code>app.py</code>.</strong>
+      <pre data-file="app.py"><code class="lang-py"><!--code:mini-04-voice-coach/app.py-->"""
+app.py - RR Skillverse Careers Interview Voice Coach (Streamlit UI only).
+
+Run with:  streamlit run app.py
+Flow: pick a question -&gt; hear it -&gt; record your answer -&gt; transcript -&gt; feedback.
+"""
+
+import streamlit as st
+
+from coach import create_client, friendly_error, get_feedback, load_questions
+from speech import VOICES, check_wav, speak, speaking_stats, transcribe_wav
+
+st.set_page_config(page_title="Interview Voice Coach", page_icon="🎤", layout="wide")
+st.title("🎤 Interview Voice Coach")
+st.caption("RR Skillverse Careers · practise out loud, get honest feedback in seconds.")
+
+
+@st.cache_resource
+def load_coach():
+    return create_client()
+
+
+@st.cache_data(show_spinner=False)
+def question_audio(text: str, voice: str) -&gt; bytes:
+    """Cache the spoken question: the same text + voice is only synthesised (and billed) once."""
+    return speak(text, voice)
+
+
+try:
+    client, deployment = load_coach()
+    questions = load_questions()
+except Exception as exc:
+    st.error(str(exc))
+    st.stop()
+
+# ---------------------------------------------------------------------------
+# 1. Choose role, question and voice
+# ---------------------------------------------------------------------------
+with st.sidebar:
+    st.header("Practice set-up")
+    role = st.selectbox("Target role", list(questions))
+    question = st.radio("Question", questions[role])
+    voice_label = st.selectbox("Coach's voice", list(VOICES))
+    st.caption("Tip: answer in 60–120 seconds. For stories, use STAR: Situation, Task, Action, Result.")
+
+st.subheader("1 · Listen to the question")
+st.markdown(f"&gt; **{question}**")
+try:
+    st.audio(question_audio(question, VOICES[voice_label]), format="audio/mp3")
+except Exception as exc:
+    st.warning(f"Couldn't create the spoken question. You can still read it above. {friendly_error(exc)}")
+
+# ---------------------------------------------------------------------------
+# 2. Answer by voice (or by typing, if you have no microphone)
+# ---------------------------------------------------------------------------
+st.subheader("2 · Answer out loud")
+mode = st.radio("How will you answer?", ["🎙️ Speak", "⌨️ Type (no microphone)"], horizontal=True)
+
+transcript, stats = None, None
+if mode.startswith("🎙️"):
+    recording = st.audio_input("Press the mic, answer, then press stop", sample_rate=16000)
+    if recording is not None and st.button("Transcribe and get feedback", type="primary"):
+        wav = recording.getvalue()
+        try:
+            seconds = check_wav(wav)
+            with st.spinner("Listening to your answer..."):
+                transcript = transcribe_wav(wav)
+            stats = speaking_stats(transcript, seconds)
+        except Exception as exc:
+            st.error(friendly_error(exc))
+            st.stop()
+else:
+    typed = st.text_area("Type your answer as you would say it", height=160)
+    if typed.strip() and st.button("Get feedback", type="primary"):
+        transcript = typed.strip()
+        # Assume a typical speaking speed of 140 words per minute, so the pace looks normal
+        stats = speaking_stats(transcript, len(transcript.split()) / 140 * 60)
+
+if transcript is None:
+    st.stop()
+if not transcript:
+    st.warning("No speech was recognised. Check your microphone and speak a little louder.")
+    st.stop()
+
+# ---------------------------------------------------------------------------
+# 3. Show transcript, delivery stats and AI feedback
+# ---------------------------------------------------------------------------
+st.subheader("3 · Your feedback")
+left, right = st.columns([1, 1.3])
+with left:
+    st.markdown("**What we heard**")
+    st.info(transcript)
+    a, b, c = st.columns(3)
+    a.metric("Words / min", stats["wpm"], help="120–160 is comfortable for interviews")
+    b.metric("Length", f"{stats['seconds']} s")
+    c.metric("Filler words", sum(stats["fillers"].values()))
+    st.caption(f"Pace: **{stats['pace']}**" + (f" · fillers: {stats['fillers']}" if stats["fillers"] else ""))
+
+with right:
+    try:
+        with st.spinner("Coach is thinking..."):
+            fb, tokens = get_feedback(client, deployment, role, question, transcript, stats)
+    except Exception as exc:
+        st.error(friendly_error(exc))
+        st.stop()
+
+    st.metric("Score", f"{fb.score} / 10")
+    star = fb.star.model_dump()
+    st.markdown("**STAR check:** " + "  ".join(f"{'✅' if ok else '⬜'} {part.title()}" for part, ok in star.items()))
+    st.markdown("**Strengths**\n" + "\n".join(f"- {s}" for s in fb.strengths))
+    st.markdown("**Improve next time**\n" + "\n".join(f"- {s}" for s in fb.improvements))
+    with st.expander("💡 A stronger version of YOUR answer"):
+        st.write(fb.stronger_answer)
+    st.markdown(f"**Likely follow-up:** _{fb.follow_up_question}_")
+    st.caption(f"{tokens} tokens")<!--/code--></code></pre></li>
+
+    <li><strong>Run it and listen.</strong>
+      <pre data-shell="Terminal (with .venv active)"><code class="lang-sh">streamlit run app.py</code></pre>
+      <div class="you-should-see">the first question in large text with an audio player under it. Press play and you hear it in an Indian English voice. Change the voice in the sidebar and press play again.</div></li>
+
+    <li><strong>Answer out loud.</strong> Choose <b>🎙️ Speak</b>, select the microphone button, allow microphone access when the browser asks, answer in 30–90 seconds, then stop. Select <b>Transcribe and get feedback</b>.
+      <div class="you-should-see">“What we heard” with your words (small errors are normal), three delivery metrics, a score, STAR ticks, strengths, improvements and a follow-up question.</div></li>
+
+    <li><strong>Run the honesty test.</strong> Give a deliberately vague answer (“I am hard-working and a team player”). Then answer the same question with a real story that has a number in it. Compare the scores and STAR ticks. Then check that the “stronger answer” used <em>only</em> facts you actually said, with placeholders like <code>[number]</code> where you gave none.</li>
+  </ol>
+
+  <!-- ============================================================= -->
+  <h2 id="understand">🔍 Understand the code</h2>
+  <h3>speech.py</h3>
+  <div class="walkthrough">
+    <div class="row">
+      <pre data-nocopy><code class="lang-py">config = speechsdk.SpeechConfig(subscription=key, region=region)
+config.speech_recognition_language = language</code></pre>
+      <div class="why"><p><strong>Key + region.</strong> The Speech SDK finds your resource by region (it connects to <code>&lt;region&gt;.stt.speech.microsoft.com</code> and similar addresses) and proves who you are with the key. Your multi-service Foundry key works here too.</p></div>
+    </div>
+    <div class="row">
+      <pre data-nocopy><code class="lang-py">if result.reason == speechsdk.ResultReason.Canceled:
+    details = result.cancellation_details
+    raise RuntimeError(...)</code></pre>
+      <div class="why"><p><strong>The SDK doesn't raise; it reports.</strong> A wrong key or region doesn't throw an exception. You get a result whose <code>reason</code> is <code>Canceled</code>, with the details inside. If you don't check, you silently get empty audio or text. We turn it into a proper exception.</p></div>
+    </div>
+    <div class="row">
+      <pre data-nocopy><code class="lang-py">synthesizer = speechsdk.SpeechSynthesizer(
+    speech_config=config, audio_config=None)
+result = synthesizer.speak_text_async(text).get()
+return result.audio_data</code></pre>
+      <div class="why"><p><strong>Text to speech as bytes.</strong> <code>audio_config=None</code> means “don't play it here, give me the audio”, which we then send to the browser. <code>_async(...).get()</code> starts the job and waits for it to finish.</p></div>
+    </div>
+    <div class="row">
+      <pre data-nocopy><code class="lang-py">with wave.open(io.BytesIO(wav_bytes)) as w:
+    if w.getsampwidth() != 2 or w.getnchannels() != 1 ...
+    return w.getnframes() / w.getframerate()</code></pre>
+      <div class="why"><p><strong>Check the format before paying.</strong> A WAV header records the sample width (2 bytes = 16-bit), channels (1 = mono) and sample rate. Frames ÷ rate = duration in seconds, which is also exactly what we need for words per minute.</p></div>
+    </div>
+    <div class="row">
+      <pre data-nocopy><code class="lang-py">done = threading.Event()
+recognizer.recognized.connect(on_recognized)
+recognizer.canceled.connect(on_canceled)
+recognizer.session_stopped.connect(lambda evt: done.set())
+recognizer.start_continuous_recognition()
+done.wait(timeout=timeout)
+recognizer.stop_continuous_recognition()</code></pre>
+      <div class="why"><p><strong>Event-driven recognition, step by step:</strong></p><ol>
+        <li>Create a “flag” (<code>threading.Event</code>) that starts as not-done.</li>
+        <li><em>Connect</em> functions to events. The SDK calls them from its own background thread.</li>
+        <li><code>on_recognized</code> collects each finished sentence.</li>
+        <li>When the audio ends, the SDK fires <code>session_stopped</code> (and a <code>canceled</code> with reason <code>EndOfStream</code>), and we set the flag.</li>
+        <li><code>done.wait()</code> pauses our code until the flag is set, or until the timeout as a safety net.</li>
+      </ol></div>
+    </div>
+    <div class="row">
+      <pre data-nocopy><code class="lang-py">def on_canceled(evt):
+    if evt.cancellation_details.reason == speechsdk.CancellationReason.Error:
+        errors.append(...)
+    done.set()</code></pre>
+      <div class="why"><p><strong>Not every “cancel” is an error.</strong> Reaching the end of the file is reported as a cancel with reason <code>EndOfStream</code>. Only reason <code>Error</code> (bad key, wrong region, network) is a real problem.</p></div>
+    </div>
+    <div class="row">
+      <pre data-nocopy><code class="lang-py">fillers = {f: text.count(f" {f} ") for f in FILLERS ...}
+wpm = round(len(words) / (seconds / 60))</code></pre>
+      <div class="why"><p><strong>Plain maths.</strong> Padding with spaces means “like” matches as a word, not inside “likely”. Note that Azure Speech may tidy up some hesitations (“um”, “uh”) in its display text, so filler counts are a guide, not a precise measurement.</p></div>
+    </div>
+  </div>
+
+  <h3>coach.py and app.py</h3>
+  <div class="walkthrough">
+    <div class="row">
+      <pre data-nocopy><code class="lang-py">class AnswerFeedback(BaseModel):
+    score: int
+    star: StarCheck
+    ...</code></pre>
+      <div class="why"><p><strong>Nested schema.</strong> A model inside a model becomes a nested JSON object. The UI can rely on <code>fb.star.result</code> always existing and always being <code>True</code> or <code>False</code>.</p></div>
+    </div>
+    <div class="row">
+      <pre data-nocopy><code class="lang-py">f"Measured delivery: {stats['wpm']} words per minute ({stats['pace']}), ..."</code></pre>
+      <div class="why"><p><strong>Ground the judgement in facts.</strong> The model receives the measured numbers instead of guessing them, and the prompt tells it to mention delivery only if the stats show a problem.</p></div>
+    </div>
+    <div class="row">
+      <pre data-nocopy><code class="lang-py">@st.cache_data(show_spinner=False)
+def question_audio(text, voice):
+    return speak(text, voice)</code></pre>
+      <div class="why"><p><strong>Pay once.</strong> <code>cache_data</code> stores the return value keyed by the arguments. The same question and voice gives instant replay with no new Speech call. (<code>cache_resource</code>, used for clients, is for shared objects. <code>cache_data</code> is for data.)</p></div>
+    </div>
+    <div class="row">
+      <pre data-nocopy><code class="lang-py">recording = st.audio_input("...", sample_rate=16000)
+wav = recording.getvalue()</code></pre>
+      <div class="why"><p>The browser records and Streamlit returns a WAV at 16 kHz, so no conversion is needed. <code>.getvalue()</code> gives the raw bytes for <code>check_wav</code> and <code>transcribe_wav</code>.</p></div>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
+  <h2 id="ai-assistant">🤖 Build it with an AI assistant</h2>
+  <div class="prompt-box">
+    <header>📋 Project prompt · M4 Interview Voice Coach <span class="tools">GitHub Copilot (Agent mode) · Claude Code · Codex</span></header>
+    <pre><code>You are helping me build a beginner-friendly Python project. Explain what you do as you go.
+
+GOAL
+"Interview Voice Coach" for RR Skillverse Careers: speak an interview question, record the user's spoken answer in the browser, transcribe it, compute delivery stats, and return structured coaching feedback.
+
+TECH STACK (use exactly these)
+- Python 3.11+, streamlit&gt;=1.50, pydantic 2.x, python-dotenv
+- azure-cognitiveservices-speech: SpeechConfig(subscription=AZURE_OPENAI_API_KEY, region=AZURE_SPEECH_REGION)
+  * TTS: SpeechSynthesizer(audio_config=None), voice en-IN-NeerjaNeural, MP3 output, return result.audio_data
+  * STT: CONTINUOUS recognition from a temporary WAV file with recognized/canceled/session_stopped events and a threading.Event; locale en-IN.
+    Treat CancellationReason.EndOfStream as normal and only CancellationReason.Error as a failure. Delete the temp file.
+  * Check ResultReason.Canceled and raise a clear exception.
+  * NEVER use use_default_microphone; audio comes from st.audio_input(sample_rate=16000).
+- openai 2.x via OpenAI(base_url=f"{AZURE_OPENAI_ENDPOINT}/openai/v1/", api_key=...), responses.parse(text_format=AnswerFeedback)
+
+FILES
+- speech.py: VOICES dict, FILLERS list, speech_config(), speak(), check_wav() (16-bit mono 8 or 16 kHz, returns seconds), transcribe_wav(), speaking_stats() (words, seconds, wpm, pace label, filler counts as whole words)
+- coach.py: StarCheck(situation, task, action, result: bool), AnswerFeedback(score 1-10, star, strengths, improvements, stronger_answer using only the candidate's facts with [placeholders], follow_up_question), load_questions(), create_client(), get_feedback() (temperature 0.3; send role, question, transcript and stats), friendly_error()
+- prompts/coach.md: an honest, encouraging coach; STAR; specific improvements; never comment on accent or anything personal
+- data/questions.json: 3 roles x 4 questions
+- app.py: sidebar (role, question radio, voice), st.audio of the cached question (st.cache_data), Speak/Type mode, transcript + 3 st.metric values + feedback display. Use if/else statements around st.* calls (no conditional expressions).
+- requirements.txt, .gitignore, .env.example (4 values), README.md with "What I learned"
+
+RULES: secrets from .env only; never save recordings; comments explain WHY.
+
+DEFINITION OF DONE
+1. streamlit run app.py plays the spoken question.
+2. Recording a 30-second answer shows a transcript, wpm, length, filler count and structured feedback.
+3. Typing mode works without a microphone.</code></pre>
+  </div>
+  <p><strong>Review it:</strong> the two most common AI-written mistakes here are <code>recognize_once()</code> (answers cut off at the first pause) and <code>use_default_microphone=True</code> (it works on your laptop but breaks when deployed). Check for both.</p>
+
+  <!-- ============================================================= -->
+  <h2 id="test">🧪 Test it</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Try</th><th>Expected behaviour</th></tr></thead>
+      <tbody>
+        <tr><td>Answer with two long pauses in the middle</td><td>The whole answer is transcribed, not just the part before the first pause</td></tr>
+        <tr><td>Speak very fast for 20 seconds</td><td>Words per minute above 165, pace “Too fast”, and an improvement mentions pace</td></tr>
+        <tr><td>Use “basically”, “actually” and “you know” a lot</td><td>Filler words counted and mentioned in improvements</td></tr>
+        <tr><td>Vague answer with no example</td><td>Score 5 or lower. Result and Situation unticked.</td></tr>
+        <tr><td>A STAR story with a number</td><td>All four STAR items ticked, and the score is higher</td></tr>
+        <tr><td>Check the stronger answer</td><td>Uses only your facts, with <code>[placeholders]</code> for missing numbers. Never invents an employer.</td></tr>
+        <tr><td>Press record and say nothing</td><td>“No speech was recognised” warning, and no model call</td></tr>
+        <tr><td>Typing mode</td><td>Feedback works. Pace shows about 140 wpm (assumed).</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ============================================================= -->
+  <h2 id="troubleshooting">🛟 Troubleshooting</h2>
+  <details class="fix"><summary>🌐 “Could not reach Azure AI Speech” / <code>Connection failed</code></summary><p>Almost always a wrong <code>AZURE_SPEECH_REGION</code>. It must be the resource's region in lower case with no spaces (<code>eastus2</code>, <code>swedencentral</code>), not the endpoint URL. Also check that a firewall or VPN isn't blocking WebSocket connections.</p></details>
+  <details class="fix"><summary>🔑 <code>AuthenticationFailure</code> / 401 from Speech</summary><p>The key is from a different resource than the region, or the region is right but the key was regenerated. Re-copy both from the same <b>Keys and Endpoint</b> page.</p></details>
+  <details class="fix"><summary>The transcript is empty</summary><p>The microphone recorded silence. Check the browser's microphone permission (the icon in the address bar) and that the right input device is selected in your system sound settings. Try playing the recording back in the app first.</p></details>
+  <details class="fix"><summary>The transcript stops halfway through my answer</summary><p>You (or your assistant) used <code>recognize_once()</code>. Use the continuous version in <code>speech.py</code>.</p></details>
+  <details class="fix"><summary>“Audio must be 16-bit mono WAV at 16 kHz”</summary><p>You passed audio from another source. Record in the app, which already produces the right format. To use your own file, convert it first, for example with <a href="https://www.audacityteam.org/" target="_blank" rel="noopener">Audacity</a> (Project Rate 16000, mono, export as WAV 16-bit PCM).</p></details>
+  <details class="fix"><summary><code>ImportError</code> / “DLL load failed” when importing the Speech SDK on Windows</summary><p>Install the latest <a href="https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist" target="_blank" rel="noopener">Microsoft Visual C++ Redistributable (x64)</a> and restart VS Code. On macOS, make sure you're on a supported macOS version (see the Speech SDK install page).</p></details>
+  <details class="fix"><summary>No microphone button, or it does nothing</summary><p>Browsers only allow microphones on <code>localhost</code> or HTTPS pages. Open the app at <code>http://localhost:8501</code>, not your computer's IP address. Or use Typing mode.</p></details>
+
+  <!-- ============================================================= -->
+  <h2 id="check">❓ Quick check</h2>
+  <details class="check"><summary>Why does this app use continuous recognition rather than recognize_once?</summary><p>Answers contain pauses. <code>recognize_once</code> stops at the first one, while continuous recognition keeps going until the audio ends.</p></details>
+  <details class="check"><summary>How does the Speech SDK tell you a call failed?</summary><p>It returns or fires a result with reason <code>Canceled</code> and <code>cancellation_details</code> (reason <code>Error</code> plus a message). It does not raise an exception by itself.</p></details>
+  <details class="check"><summary>Why compute words per minute in code instead of asking the model?</summary><p>The model only sees text, so it can't know the duration. Code knows the exact length and word count. Computing it is exact, instant and free, and the result is then given to the model as a fact.</p></details>
+  <details class="check"><summary>Why record in the browser instead of using the SDK's default microphone?</summary><p>The SDK's microphone is the microphone of the computer running Python. Once deployed, that's the server, not the user.</p></details>
+  <details class="check"><summary>What does <code>st.cache_data</code> save you in this app?</summary><p>Money and time: the spoken question is synthesised once per question-and-voice pair, not on every rerun.</p></details>
+
+  <!-- ============================================================= -->
+  <h2 id="cleanup">🧹 Clean up</h2>
+  <ul>
+    <li>Stop Streamlit with <kbd>Ctrl</kbd>+<kbd>C</kbd>. No new Azure resources were created.</li>
+    <li>Speech is billed per character (TTS) and per audio hour (STT). See <a href="https://azure.microsoft.com/pricing/details/cognitive-services/speech-services/" target="_blank" rel="noopener">pricing</a>. A practice session costs a few rupees at most.</li>
+  </ul>
+
+  <!-- ============================================================= -->
+  <h2 id="ship">🚀 Ship it</h2>
+  <ol class="steps">
+    <li><strong>Add the README and AGENTS.md</strong> from <code>code/mini-04-voice-coach/</code>. Add your honesty-test results (vague vs STAR answer scores) to “What I learned”.</li>
+    <li><strong>Record a short demo video or GIF</strong>: hear question → answer → feedback. Voice apps are best shown in motion. Use your own voice only.</li>
+    <li><strong>Publish</strong> with <a href="../setup/github-publish.html">S5</a>. Suggested name: <code>interview-voice-coach</code>. Topics: <code>azure-ai-speech</code> <code>speech-to-text</code> <code>text-to-speech</code> <code>microsoft-foundry</code> <code>career</code> <code>streamlit</code>.</li>
+  </ol>
+  <h3>Resume bullet</h3>
+  <div class="callout story"><em>Built a voice-based interview practice coach using Azure AI Speech (neural text to speech and continuous, event-driven speech to text in en-IN) and structured feedback from a Microsoft Foundry model (STAR analysis, strengths, improvements). Computed delivery metrics such as pace and filler words in code and cached synthesised audio to cut repeat costs.</em></div>
+  <h3>LinkedIn post idea</h3>
+  <p>“I built an AI interview coach that asks questions out loud, listens to my answer and tells me honestly what to fix. Lesson: not everything needs AI. Pace and filler words are plain maths in Python, and the model only judges what needs judgement. [demo GIF] [GitHub link] #BuildShipGetHired #RRSkillverse #AzureAI”</p>
+
+  <!-- ============================================================= -->
+  <h2 id="further">🌱 Take it further</h2>
+  <div class="grid two">
+    <div class="card"><span class="chip level">Easy</span><h4>Hindi and Hinglish practice</h4><p>Add <code>hi-IN</code> as a recognition locale and a Hindi voice (for example <code>hi-IN-SwaraNeural</code>). Update the coach prompt to reply in the user's language.</p></div>
+    <div class="card"><span class="chip level">Easy</span><h4>Speak the feedback</h4><p>Pass <code>fb.improvements</code> to <code>speak()</code> so the coach reads the tips aloud. It's a hands-free practice loop.</p></div>
+    <div class="card"><span class="chip level">Medium</span><h4>Ask the follow-up</h4><p>Add a button that makes <code>fb.follow_up_question</code> the next question, so the practice becomes a real back-and-forth interview.</p></div>
+    <div class="card"><span class="chip level">Medium</span><h4>Pronunciation assessment</h4><p>Use Speech's <a href="https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-pronunciation-assessment" target="_blank" rel="noopener">pronunciation assessment</a> to add fluency and prosody scores. Read its guidance on fair, respectful use first.</p></div>
+    <div class="card"><span class="chip level">Stretch</span><h4>Progress tracker</h4><p>Save scores per question (no audio!) to a local SQLite file and chart improvement over a week.</p></div>
+    <div class="card"><span class="chip level">Stretch</span><h4>Compare with an audio model</h4><p>Deploy a transcription model in Foundry and compare its transcripts with Azure Speech on the same recordings: accuracy, speed and cost. Write up the results.</p></div>
+  </div>
+
+  <div class="callout concept">
+    <span class="title">Coming next</span>
+    <a href="mini-05-review-radar.html"><strong>M5 · Review Radar</strong></a>: ShopNest has 10,000 unread customer reviews. You'll use Azure AI Language for sentiment, key phrases and PII redaction, and learn when a specialised language service beats a general-purpose model on cost and consistency.
+  </div>
+
+</div>
+</main>
+<script src="../assets/js/book.js"></script>
+</body>
+</html>

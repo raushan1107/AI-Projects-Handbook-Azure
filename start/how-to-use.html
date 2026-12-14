@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How this handbook works · Build, Ship, Get Hired</title>
+  <link rel="stylesheet" href="../assets/css/book.css">
+</head>
+<body data-root="../" data-page="how-to-use">
+<main>
+<div class="content">
+
+  <p class="eyebrow">Start here · 01</p>
+  <h1>How this handbook works</h1>
+  <p class="lead">Ten minutes here saves hours later. This page explains who the handbook is for, what you need, how a project page is laid out, and what to do when you get stuck.</p>
+
+  <h2>Who this is for</h2>
+  <div class="grid">
+    <div class="card"><h4>🎓 College students</h4><p>You know a little Python, or none at all, and you want real projects on GitHub before placements.</p></div>
+    <div class="card"><h4>🔁 Career switchers</h4><p>You work in another field (testing, support, teaching, operations) and want to show you can build with AI.</p></div>
+    <div class="card"><h4>📜 AI-901 / AI-103 learners</h4><p>You have studied the concepts and want to turn them into something that runs.</p></div>
+  </div>
+  <p>You do <strong>not</strong> need professional experience. If you can install an app and type a command when you are shown exactly what to type, you can finish the mini projects. The minor and major projects build on the mini ones.</p>
+
+  <h2>What you need</h2>
+  <ul class="checklist" id="needs">
+    <li>A laptop or desktop with <strong>Windows 10/11</strong> or <strong>macOS 12 or later</strong>, at least 8 GB of RAM and 10 GB of free disk space. A Chromebook or tablet will not do: you need to install Python and VS Code.</li>
+    <li>A stable internet connection.</li>
+    <li>An email address you can sign in to. A college email (ending in <code>.edu</code>, <code>.ac.in</code> and similar) unlocks <strong>Azure for Students</strong>, which needs no card.</li>
+    <li>If you have no college email: a debit or credit card that works for international online payments, for Azure identity verification. You are not charged unless you choose to upgrade. See <a href="../setup/accounts.html">Create your accounts</a>.</li>
+    <li>About 1–2 hours for Setup, once.</li>
+  </ul>
+  <p class="muted">Tick the boxes as you go. Your ticks are saved in this browser.</p>
+
+  <h2>Recommended path</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>If you are…</th><th>Do this</th></tr></thead>
+      <tbody>
+        <tr><td>New to coding or Azure</td><td>Start here → all of Setup → M1 → M2 … in order. Read the linked <em>From AI to Agents</em> chapter before each project.</td></tr>
+        <tr><td>Comfortable with Python, new to Azure</td><td>Start here → Setup S1, S3, S4 → M1 → pick any mini → the minor projects in order.</td></tr>
+        <tr><td>Already building with Azure AI</td><td>Skim Setup S4 (costs) → jump to the minor and major projects. Use the mini projects as a reference.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Anatomy of a project page</h2>
+  <p>Every project, mini or major, uses the same sections in the same order. Once you have done one, you will know where everything is in the others.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Section</th><th>What it gives you</th></tr></thead>
+      <tbody>
+        <tr><td>📋 <strong>Project card</strong></td><td>Time, level, estimated Azure cost, industry, and the skills you will practise.</td></tr>
+        <tr><td>🏢 <strong>The brief</strong></td><td>The client's real problem, in their words. This is <em>why</em> the project exists.</td></tr>
+        <tr><td>🎯 <strong>What you will build</strong></td><td>The finished outcome, the features, and what you can say about it in an interview.</td></tr>
+        <tr><td>📖 <strong>Learn the concepts first</strong></td><td>Links to the matching chapter in <a href="https://raushan1107.github.io/From-AI-to-Agents-Handbook/" target="_blank" rel="noopener">From AI to Agents</a>, Microsoft Learn pages and videos. Read them, then come back.</td></tr>
+        <tr><td>🧰 <strong>Tech stack and prerequisites</strong></td><td>Every tool, library and Azure service, why it was picked, and a link to its setup guide if you do not have it yet.</td></tr>
+        <tr><td>🗺️ <strong>Architecture</strong></td><td>An animated diagram of how the pieces connect, plus <em>Why this design?</em>: the alternatives and why we did not pick them.</td></tr>
+        <tr><td>🛠️ <strong>Build it step by step</strong></td><td>Numbered steps, each with a <em>You should see</em> check, so you know it worked before you move on.</td></tr>
+        <tr><td>🔍 <strong>Understand the code</strong></td><td>Code on the left, a plain-English explanation on the right: what each block does, which API it calls, and why.</td></tr>
+        <tr><td>🤖 <strong>Build it with an AI assistant</strong></td><td>A ready-made prompt for GitHub Copilot, Claude Code or Codex, and how to check what it produces.</td></tr>
+        <tr><td>🧪 <strong>Test it</strong> and 🛟 <strong>Troubleshooting</strong></td><td>Test questions with expected behaviour, and fixes for the errors learners hit most often.</td></tr>
+        <tr><td>🧹 <strong>Clean up</strong></td><td>What to delete in Azure so you are not charged, and what to keep for the next project.</td></tr>
+        <tr><td>🚀 <strong>Ship it</strong></td><td>Push to GitHub, README checklist, and a resume bullet you can adapt.</td></tr>
+        <tr><td>🌱 <strong>Take it further</strong></td><td>Stretch goals that make your version different from everyone else's.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Signs you will see</h2>
+  <div class="callout concept"><span class="title">Concept</span>A short explanation of an idea, with a link to read more.</div>
+  <div class="callout tip"><span class="title">Tip</span>Something that saves time or makes your project look more professional.</div>
+  <div class="callout warn"><span class="title">Cost or caution</span>Something that can cost money or break your setup. Read it before you click.</div>
+  <div class="callout risk"><span class="title">Security</span>Secrets, keys and personal data. Never skip these.</div>
+  <div class="callout story"><span class="title">The brief</span>What the client in the story is asking for.</div>
+  <div class="you-should-see">a check after a step, so you know it worked.</div>
+
+  <h2>Conventions</h2>
+  <ul>
+    <li><strong>Commands</strong> appear in dark boxes. The label at the top says where to run them, for example <em>Terminal (Windows PowerShell)</em>. Use the <b>Copy</b> button so you don't make typos.</li>
+    <li><strong>Windows / macOS tabs</strong>: choose your system once and every page remembers it.</li>
+    <li><strong>Placeholders</strong> look like <code>&lt;your-resource-name&gt;</code>. Replace the whole thing, angle brackets included, with your own value.</li>
+    <li><strong>Portal steps</strong> use bold for what to click: <b>Create</b> → <b>Review + create</b>. Microsoft renames buttons from time to time. If a label differs, look for the closest match, or follow the linked Microsoft Learn page.</li>
+    <li><strong>Code folders</strong>: the complete, working code for every project is in this handbook's repository under <code>code/&lt;project&gt;</code>. Type along first, then compare with it. Copy it only if you are stuck.</li>
+  </ul>
+
+  <h2>When you get stuck</h2>
+  <ol>
+    <li><strong>Read the error.</strong> The last line of a Python error usually names the real problem.</li>
+    <li><strong>Check the project's Troubleshooting section.</strong> Most common errors are already listed there.</li>
+    <li><strong>Paste the error</strong>, without any keys, into the <a href="https://rrskillverse.in/tools/error-explainer/" target="_blank" rel="noopener">RR Skillverse Error Explainer</a> or your AI coding assistant, and ask what it means. Don't just ask for a fix.</li>
+    <li><strong>Compare with the reference code</strong> in <code>code/&lt;project&gt;</code>.</li>
+    <li><strong>Ask the community</strong>: open an issue on this handbook's GitHub repository with your OS, the step number and the full error, again without keys.</li>
+  </ol>
+
+  <div class="callout risk">
+    <span class="title">One rule above all</span>
+    Never paste an API key, password or connection string into a chat, an issue, a screenshot or a GitHub commit. If you leak one by accident, regenerate it in the Azure portal straight away. <a href="../setup/costs.html#leaked-key">Here is how.</a>
+  </div>
+
+</div>
+</main>
+<script src="../assets/js/book.js"></script>
+</body>
+</html>

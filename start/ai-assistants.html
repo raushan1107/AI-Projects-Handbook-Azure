@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Building with AI coding assistants · Build, Ship, Get Hired</title>
+  <link rel="stylesheet" href="../assets/css/book.css">
+</head>
+<body data-root="../" data-page="ai-assistants">
+<main>
+<div class="content">
+
+  <p class="eyebrow">Start here · 03</p>
+  <h1>Building with AI coding assistants</h1>
+  <p class="lead">Every project includes a prompt you can give to GitHub Copilot, Claude Code or OpenAI Codex. This page shows how to use those prompts so the assistant speeds you up without doing your learning for you.</p>
+
+  <h2>The rule: you are the engineer</h2>
+  <p>An AI coding assistant is a fast junior colleague. It types quickly, it knows a lot of libraries, and it is sometimes confidently wrong: an old SDK version, an invented parameter, a hard-coded key. Interviewers will ask you to explain your code. So for every project:</p>
+  <ol>
+    <li><strong>Build it by hand first</strong>, following the steps. That is how you learn.</li>
+    <li><strong>Then</strong> use the prompt to rebuild it, or to add a <em>Take it further</em> feature. Compare its code with yours.</li>
+    <li><strong>Read every line it writes</strong> and check it against the project's <em>Understand the code</em> section.</li>
+  </ol>
+
+  <h2>The three assistants</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Assistant</th><th>Where it runs</th><th>How to get it</th><th>Cost for students</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>GitHub Copilot</strong></td>
+          <td>Inside VS Code: chat panel and agent mode</td>
+          <td>Install the <em>GitHub Copilot</em> extension in VS Code and sign in with GitHub. <a href="https://code.visualstudio.com/docs/copilot/setup" target="_blank" rel="noopener">Setup guide</a></td>
+          <td>Free tier for everyone. Free Pro for verified students through <a href="https://education.github.com/pack" target="_blank" rel="noopener">GitHub Education</a>.</td>
+        </tr>
+        <tr>
+          <td><strong>Claude Code</strong></td>
+          <td>Terminal, VS Code extension, desktop app</td>
+          <td><a href="https://docs.claude.com/en/docs/claude-code/overview" target="_blank" rel="noopener">Claude Code docs</a></td>
+          <td>Needs a paid Claude plan or API credit.</td>
+        </tr>
+        <tr>
+          <td><strong>OpenAI Codex</strong></td>
+          <td>Terminal (CLI), IDE extension, cloud</td>
+          <td><a href="https://developers.openai.com/codex" target="_blank" rel="noopener">Codex docs</a></td>
+          <td>Included with some ChatGPT plans.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="muted">Plans and prices change often. Check the linked pages. If you have no budget, GitHub Copilot's free tier is enough for every project in this handbook.</p>
+
+  <h2>How the project prompts are written</h2>
+  <p>Each prompt follows the same five-part shape. Use it for your own prompts too:</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Part</th><th>Why it matters</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Role and goal</strong></td><td>Tells the assistant what it is building and for whom, so its choices fit the problem.</td></tr>
+        <tr><td><strong>Tech stack, pinned</strong></td><td>Names the exact libraries (for example <code>openai</code> 2.x, Streamlit). Without this, assistants often reach for old, deprecated SDKs.</td></tr>
+        <tr><td><strong>Files to create</strong></td><td>Keeps the project structure identical to the handbook, so the walkthroughs still match.</td></tr>
+        <tr><td><strong>Rules</strong></td><td>Security and quality rules: read secrets from <code>.env</code>, never hard-code keys, handle errors, add comments.</td></tr>
+        <tr><td><strong>Definition of done</strong></td><td>How you and the assistant know it worked: the command to run and what you should see.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Using a prompt, step by step</h2>
+  <ol class="steps">
+    <li><strong>Open an empty project folder in VS Code.</strong> Use a new folder, for example <code>course-advisor-ai</code>, not your hand-built one, so you can compare the two.</li>
+    <li><strong>Copy your <code>.env</code> file into it yourself.</strong> Never paste keys into the chat. The prompt tells the assistant to read them from <code>.env</code>.</li>
+    <li><strong>Open the assistant.</strong> Copilot: the chat icon in VS Code, switched to <em>Agent</em> mode. Claude Code: run <code>claude</code> in the VS Code terminal. Codex: run <code>codex</code> in the terminal.</li>
+    <li><strong>Paste the project prompt</strong> and let it work. Approve file changes and commands only when you understand them. If it wants to run something you don't recognise, ask "what does this command do?" first.</li>
+    <li><strong>Run the definition of done.</strong> If it fails, paste the error, never keys, and ask the assistant to <em>explain</em> the cause before it fixes it.</li>
+    <li><strong>Review against the handbook.</strong> Does it use the same API? Did it hard-code anything? Does <code>.gitignore</code> exclude <code>.env</code>?</li>
+  </ol>
+
+  <h2>Review checklist for AI-written code</h2>
+  <ul class="checklist" id="review">
+    <li>No keys, endpoints or passwords are written in the code. They come from environment variables.</li>
+    <li><code>.env</code> is listed in <code>.gitignore</code>.</li>
+    <li>The libraries match the versions in the project's <code>requirements.txt</code>.</li>
+    <li>Every API call is one you can find in the official docs linked from the project page.</li>
+    <li>Errors are caught and shown to the user as a friendly message, not a raw stack trace.</li>
+    <li>You can explain every file out loud in two sentences.</li>
+  </ul>
+
+  <div class="callout tip">
+    <span class="title">Make your repository assistant-friendly</span>
+    Add a short <code>AGENTS.md</code> (read by Codex and Copilot) or <code>CLAUDE.md</code> (read by Claude Code) to your project. Describe the stack, how to run it and the rules, such as "secrets come from .env". Assistants read it automatically, and it is a nice professional touch for reviewers. Each project's reference code includes one.
+  </div>
+
+</div>
+</main>
+<script src="../assets/js/book.js"></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Setup checklist · Build, Ship, Get Hired</title>
+  <link rel="stylesheet" href="../assets/css/book.css">
+</head>
+<body data-root="../" data-page="setup">
+<main>
+<div class="content">
+
+  <p class="eyebrow">Setup · S0</p>
+  <h1>Setup checklist</h1>
+  <p class="lead">You do setup once and reuse it in every project. Set aside one to two hours, work through the pages in order, and tick each item as you finish it.</p>
+
+  <figure class="arch" data-arch data-intro="This is everything you will have when setup is done. Press <b>Play</b> for a tour.">
+    <svg viewBox="0 0 900 290" role="img" aria-label="What you will set up: your laptop, GitHub and Azure">
+      <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
+      <rect class="zone" x="15" y="25" width="300" height="250" rx="14"/><text class="zone-label" x="30" y="45">Your laptop</text>
+      <rect class="zone" x="345" y="25" width="200" height="250" rx="14"/><text class="zone-label" x="360" y="45">GitHub</text>
+      <rect class="zone" x="575" y="25" width="310" height="250" rx="14"/><text class="zone-label" x="590" y="45">Microsoft Azure</text>
+
+      <g class="node local" id="s-vscode"><rect x="35" y="60" width="260" height="44" rx="9"/><text x="165" y="87" text-anchor="middle">🧑‍💻 VS Code + Copilot</text></g>
+      <g class="node local" id="s-python"><rect x="35" y="116" width="260" height="44" rx="9"/><text x="165" y="143" text-anchor="middle">🐍 Python 3.12</text></g>
+      <g class="node local" id="s-git"><rect x="35" y="172" width="260" height="44" rx="9"/><text x="165" y="199" text-anchor="middle">🌿 Git</text></g>
+      <g class="node secret" id="s-env"><rect x="35" y="224" width="260" height="40" rx="9"/><text x="165" y="249" text-anchor="middle">🔑 .env (stays on laptop)</text></g>
+
+      <g class="node" id="s-gh"><rect x="365" y="110" width="160" height="70" rx="10"/><text x="445" y="140" text-anchor="middle">🐙 Your repos</text><text class="sub" x="445" y="160" text-anchor="middle">portfolio</text></g>
+
+      <g class="node azure" id="s-sub"><rect x="595" y="60" width="270" height="44" rx="9"/><text x="730" y="87" text-anchor="middle">💳 Subscription + budget alert</text></g>
+      <g class="node azure" id="s-rg"><rect x="595" y="116" width="270" height="44" rx="9"/><text x="730" y="143" text-anchor="middle">📁 Resource group</text></g>
+      <g class="node azure" id="s-foundry"><rect x="595" y="172" width="270" height="44" rx="9"/><text x="730" y="199" text-anchor="middle">🏭 Foundry resource + project</text></g>
+      <g class="node azure" id="s-model"><rect x="595" y="224" width="270" height="40" rx="9"/><text x="730" y="249" text-anchor="middle">🧠 Model deployment</text></g>
+
+      <path class="link" id="s-l-git" d="M295,194 C330,194 330,150 365,150"/>
+      <path class="link" id="s-l-api" d="M295,244 C450,280 520,244 595,244"/>
+    </svg>
+    <script type="application/json" class="arch-steps">
+      [
+        {"on":["s-vscode","s-python","s-git"],"text":"<b>Your laptop</b> is where you write and run code: VS Code as the editor, Python to run it, Git to track versions. (Page S2)"},
+        {"on":["s-gh","s-l-git"],"text":"<b>GitHub</b> stores your projects online. This is your portfolio, and Git pushes your code there. (Pages S1 and S5)"},
+        {"on":["s-sub","s-rg"],"text":"<b>Azure subscription</b>: your billing account, protected by a budget alert. A <b>resource group</b> is a folder for every Azure thing a project creates, so clean-up is one click. (Pages S1 and S4)"},
+        {"on":["s-foundry","s-model"],"text":"<b>Microsoft Foundry</b> is where AI models live. You deploy a model once and every project calls it. (Page S3)"},
+        {"on":["s-env","s-l-api","s-model"],"text":"Your code reads the endpoint and key from a <b>.env</b> file on your laptop and calls the model over HTTPS. The .env file never goes to GitHub."}
+      ]
+    </script>
+    <figcaption>The setup you will reuse in every project.</figcaption>
+  </figure>
+
+  <h2>Checklist</h2>
+  <ul class="checklist" id="setup-all">
+    <li><a href="accounts.html">S1</a> · I have a <strong>GitHub account</strong> and can sign in.</li>
+    <li><a href="accounts.html">S1</a> · I have an <strong>Azure subscription</strong> (Azure for Students or free account) and can open <a href="https://portal.azure.com" target="_blank" rel="noopener">portal.azure.com</a>.</li>
+    <li><a href="tools.html">S2</a> · <code>python --version</code> shows 3.11, 3.12 or 3.13.</li>
+    <li><a href="tools.html">S2</a> · <code>git --version</code> works, and I have set my Git name and email.</li>
+    <li><a href="tools.html">S2</a> · VS Code is installed with the <strong>Python</strong> extension, and optionally <strong>GitHub Copilot</strong>.</li>
+    <li><a href="foundry.html">S3</a> · I have a <strong>Foundry project</strong> and a <strong>model deployment</strong>, and I tested it in the playground.</li>
+    <li><a href="foundry.html">S3</a> · I have noted my <strong>endpoint</strong>, <strong>key</strong> and <strong>deployment name</strong> somewhere private.</li>
+    <li><a href="costs.html">S4</a> · I have created a <strong>budget alert</strong> and know how to delete a resource group.</li>
+    <li><a href="github-publish.html">S5</a> · I have read how to publish a project to GitHub. I will do it at the end of M1.</li>
+  </ul>
+
+  <div class="callout tip">
+    <span class="title">Naming plan used in this handbook</span>
+    Use these names (with your own name or initials) and the screenshots and commands will match yours:
+    <div class="table-wrap"><table>
+      <tbody>
+        <tr><td>Resource group</td><td><code>rg-rrstudio-&lt;yourname&gt;</code></td></tr>
+        <tr><td>Foundry resource</td><td><code>foundry-rrstudio-&lt;yourname&gt;</code> (must be unique across Azure)</td></tr>
+        <tr><td>Foundry project</td><td><code>rrstudio-projects</code></td></tr>
+        <tr><td>Model deployment</td><td><code>gpt-4.1-mini</code> (the deployment name is the same as the model name)</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+</div>
+</main>
+<script src="../assets/js/book.js"></script>
+</body>
+</html>
