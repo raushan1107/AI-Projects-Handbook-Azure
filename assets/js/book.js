@@ -35,7 +35,7 @@
     ]},
     { group: "Minor projects (about a day)", items: [
       { id: "minor-01", tag: "N1", title: "Ask BrightPath (RAG)", href: "projects/minor-01-ask-brightpath.html", status: "live" },
-      { id: "minor-02", tag: "N2", title: "Order Helper Agent", href: "projects/minor-02-order-helper.html", status: "soon" },
+      { id: "minor-02", tag: "N2", title: "Order Helper Agent", href: "projects/minor-02-order-helper.html", status: "live" },
       { id: "minor-03", tag: "N3", title: "Safe Campus Assistant", href: "projects/minor-03-safe-campus.html", status: "soon" },
       { id: "minor-04", tag: "N4", title: "Career Switch Coach (MCP)", href: "projects/minor-04-career-coach.html", status: "soon" }
     ]},

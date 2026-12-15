@@ -29,7 +29,7 @@ Every project solves a problem for one of three clients: **BrightPath Institute*
 |---|---|---|
 | 1 | Start here, Setup S0–S5, M1 Course Advisor Chat | ✅ Released |
 | 2 | M2–M6 | ✅ Done: M2–M6 live |
-| 3 | N1–N4 | In progress: N1 ✅ |
+| 3 | N1–N4 | In progress: N1 ✅ N2 ✅ |
 | 4 | P1–P2 | Planned |
 
 ## Run locally
