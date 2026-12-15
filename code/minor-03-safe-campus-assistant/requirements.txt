@@ -1,0 +1,7 @@
+openai>=2.0,<4
+azure-ai-contentsafety>=1.0,<2
+azure-identity>=1.20,<2
+streamlit>=1.50,<2
+python-dotenv>=1.0,<2
+# Only for evaluate.py --quality (a large package, slow to import the first time)
+azure-ai-evaluation>=1.10,<2
